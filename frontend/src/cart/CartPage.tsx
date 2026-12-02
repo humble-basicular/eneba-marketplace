@@ -6,6 +6,9 @@ import { formatMoney } from '../lib/money';
 import { useCart } from './CartContext';
 import { MAX_QTY, MIN_QTY } from './cartReducer';
 
+/** Mirrors OrderService::MAX_KEYS_PER_ORDER on the backend. */
+const MAX_KEYS_PER_ORDER = 10;
+
 export function CartPage() {
   const { lines, count, totalCents, dispatch } = useCart();
   const { user } = useAuth();
@@ -68,7 +71,11 @@ export function CartPage() {
             <div className="cart__total"><dt>Total</dt><dd>{formatMoney(totalCents)}</dd></div>
           </dl>
           <p className="muted cart__hint">Prices are re-checked when you place the order.</p>
-          <button className="btn btn--primary btn--block btn--lg" onClick={proceed}>Proceed to checkout</button>
+          {/* The server caps one order at MAX_KEYS_PER_ORDER keys; say so here instead of failing at checkout. */}
+          {count > MAX_KEYS_PER_ORDER && (
+            <p className="form-error" role="alert">One order can hold at most {MAX_KEYS_PER_ORDER} keys. Remove {count - MAX_KEYS_PER_ORDER} to continue.</p>
+          )}
+          <button className="btn btn--primary btn--block btn--lg" onClick={proceed} disabled={count > MAX_KEYS_PER_ORDER}>Proceed to checkout</button>
           <Link to="/store" className="btn btn--outline btn--block">Continue shopping</Link>
         </aside>
       </div>

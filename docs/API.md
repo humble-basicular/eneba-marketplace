@@ -66,7 +66,7 @@ Block services (each reads its own table/query, independent; one failing must no
 ## Auth
 
 - `POST /api/auth/register` `{ email, password (>= 8 chars), displayName }` → 201 `{ token, user }`; 409 `email_taken`; 422 validation.
-- `POST /api/auth/login` `{ email, password }` → `{ token, user }`; 401 `invalid_credentials`.
+- `POST /api/auth/login` `{ email, password }` → `{ token, user }`; 401 `invalid_credentials`; 429 `too_many_attempts` after 10 failed logins for one email within 15 minutes (a successful login resets it).
 - `GET /api/auth/me` → `{ user }`; 401 if no/expired token.
 - `POST /api/auth/logout` → 204 (revokes the token).
 
@@ -75,14 +75,15 @@ Block services (each reads its own table/query, independent; one failing must no
 The cart lives in the browser (localStorage) so guests can fill it; checkout re-prices everything on the server.
 
 - `POST /api/orders` `{ items: { offerId: number; quantity: number }[] }` → 201 `{ order: Order }`.
-  Server re-reads prices, reserves keys (status `reserved`, 15 min) inside one transaction (`FOR UPDATE SKIP LOCKED`). 409 `out_of_stock` with `fields` per offer if not enough keys. Quantity 1–10 per line.
+  Server re-reads prices, reserves keys (status `reserved`, 15 min) inside one transaction (`FOR UPDATE SKIP LOCKED`). 409 `out_of_stock` with `fields` keyed by offer id if not enough keys. Quantity 1–10 per line and at most 10 keys per order (422 `fields.items` otherwise); unknown offer → 422 keyed by offer id; repeated offers are merged. A user holds at most one pending order: creating a new one cancels the previous pending order and releases its keys (restored if the new one fails).
 - `POST /api/orders/{id}/pay` `{ cardNumber, expiry: "MM/YY", cvc, cardholder }` → `{ order: Order }` (status `paid`, keys revealed).
   Simulated provider: `4242 4242 4242 4242` = success, `4000 0000 0000 0002` = declined (402 `card_declined`, order stays `pending`, can retry), Luhn-invalid / expired → 422. Idempotent: paying a paid order returns it unchanged. Expired reservation → 409 `reservation_expired`.
 - `GET /api/orders` → `{ items: OrderSummary[] }` newest first.
-- `GET /api/orders/{id}` → `{ order: Order }` (403/404 if not the owner's).
+- `GET /api/orders/{id}` → `{ order: Order }` (404 if it is not the caller's order, so ids of other users' orders are not confirmed).
 
 ```ts
 type Order = { id: number; status: "pending" | "paid" | "cancelled"; totalCents: number; createdAt: string; paidAt: string | null;
+  reservedUntil: string | null;   // pending orders: when the reserved keys are released
   paymentLast4: string | null;
   items: { id: number; product: ProductCard; seller: Seller; unitPriceCents: number; quantity: number;
            keys: string[] /* only when paid, e.g. "7KQ2M-XXXXX-XXXXX" */ }[] };
