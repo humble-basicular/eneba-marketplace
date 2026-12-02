@@ -1,0 +1,139 @@
+/* Reusable pieces: cover, product card, rails, home blocks, pagination, filters. */
+
+/* ---------- cover / gradient tile ---------- */
+.cover { width: 100%; height: 100%; object-fit: cover; }
+.cover--tile { display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center; }
+.cover--tile span { font-weight: 800; font-size: 18px; line-height: 1.15; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
+
+/* ---------- product card ---------- */
+.pcard {
+  display: flex; flex-direction: column; background: var(--bg-dark);
+  border: 1px solid transparent; min-width: 0; transition: border-color 0.15s;
+}
+.pcard--hl { border-color: var(--teal); }
+.pcard:hover { border-color: var(--violet); }
+.pcard--hl:hover { border-color: var(--teal); }
+.pcard__media { position: relative; display: block; height: 202px; background: #12052f; }
+.pcard__cover { height: 180px; width: 100%; }
+.pcard__platform {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: #0d0420;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
+}
+.pcard__badge {
+  position: absolute; left: 0; bottom: 22px; background: var(--teal); color: #0b2a22;
+  font-size: 12px; font-weight: 800; padding: 6px 8px; text-transform: uppercase;
+}
+.pcard__body { display: flex; flex-direction: column; padding: 16px 15px; flex: 1; }
+.pcard__title { font-size: 13px; font-weight: 700; line-height: 18px; height: 36px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pcard__title a:hover { text-decoration: underline; }
+.pcard__region { margin-top: 5px; color: var(--teal); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.pcard__region--other { color: var(--pink); }
+.pcard__prices { margin-top: 6px; min-height: 52px; }
+.pcard__from { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.pcard__from s { color: var(--text-muted); }
+.pcard__pct { color: var(--green); font-weight: 700; }
+.pcard__price { display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.pcard__soldout { padding-top: 14px; font-size: 18px; font-weight: 700; color: var(--text-muted); }
+.pcard__actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 16px; }
+.pcard__offers { background: var(--bg-dark); }
+.pcard--skeleton { height: 420px; }
+.sk-line { height: 14px; margin-bottom: 10px; }
+.sk-line--short { width: 40%; }
+.sk-line--price { height: 26px; width: 55%; margin-top: 20px; }
+
+/* ---------- rails ---------- */
+.rail { position: relative; }
+.rail__track {
+  display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity;
+  scrollbar-width: none; padding-bottom: 2px;
+}
+.rail__track::-webkit-scrollbar { display: none; }
+.rail__track > * { flex: 0 0 224px; scroll-snap-align: start; }
+.rail__track--static { display: flex; gap: 20px; overflow: hidden; }
+.rail__track--static > * { flex: 0 0 224px; }
+.rail__arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 36px; height: 56px;
+  background: rgba(31, 10, 77, 0.85); border: 0; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.15s;
+}
+.rail:hover .rail__arrow, .rail__arrow:focus-visible { opacity: 1; }
+.rail__arrow--left { left: -18px; }
+.rail__arrow--right { right: -18px; }
+
+/* ---------- home ---------- */
+.home-banners { padding: 0 0 8px; }
+.home-banners .container { max-width: none; padding: 0; }
+.rail--banners .rail__track { gap: 0; }
+.rail--banners .rail__track > * { flex: 0 0 auto; }
+.rail--banners .rail__arrow--left { left: 0; }
+.rail--banners .rail__arrow--right { right: 0; }
+.banner-row { display: flex; }
+.banner-tile { position: relative; display: block; width: 288px; height: 288px; overflow: hidden; }
+.banner-row .banner-tile { width: 288px; }
+.banner-tile__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+.banner-tile:hover .banner-tile__img { transform: scale(1.04); }
+.banner-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(31, 10, 77, 0) 35%, rgba(31, 10, 77, 0.92) 100%); }
+.banner-tile__text { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 1; }
+.banner-tile__text h2 { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.banner-tile__text p { font-size: 13px; color: var(--text-soft); margin: 6px 0 12px; }
+
+.home-cats { padding: 32px 0 8px; }
+.home-cats__skeleton { height: 70px; }
+.rail--cats .rail__track { gap: 8px; }
+.rail--cats .rail__track > * { flex: 0 0 105px; }
+.rail--cats .rail__arrow { opacity: 1; background: none; height: 40px; }
+.cat-tile { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; font-weight: 700; text-align: center; }
+.cat-tile__icon { width: 34px; height: 34px; }
+.cat-tile:hover { color: var(--accent); }
+
+.band { padding: 40px 0; }
+.band--dark { background: var(--bg-band-dark); }
+.band .section-title { margin-bottom: 32px; }
+.band__more { display: flex; justify-content: center; margin-top: 40px; }
+.band__show-all { width: 194px; font-size: 15px; font-weight: 700; }
+.countdown { text-transform: none; font-weight: 700; }
+.home-skeleton { padding: 0 20px; }
+.home-skeleton__hero { height: 288px; margin-bottom: 32px; }
+.home-skeleton__row { height: 420px; margin-bottom: 32px; }
+
+/* ---------- pagination ---------- */
+.pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 40px; }
+.pagination__num, .pagination__gap { min-width: 30px; height: 34px; background: none; border: 0; font-weight: 700; font-size: 16px; cursor: pointer; }
+.pagination__num:hover { color: var(--accent); }
+.pagination__num.is-current { color: var(--accent); }
+.pagination__gap { cursor: default; display: inline-flex; align-items: center; justify-content: center; }
+.pagination__arrow {
+  width: 34px; height: 34px; border: 1px solid var(--violet); background: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.pagination__arrow:not(:disabled) { border-color: #fff; }
+.pagination__arrow:disabled { opacity: 0.4; cursor: not-allowed; }
+.pagination__arrow svg { width: 18px; height: 18px; }
+
+/* ---------- filters ---------- */
+.filters__section { background: var(--bg-panel); padding: 20px; margin-bottom: 2px; }
+.filters__head {
+  display: flex; width: 100%; justify-content: space-between; align-items: center;
+  background: none; border: 0; padding: 0; font-size: 16px; font-weight: 700; cursor: pointer; color: #fff;
+}
+.filters__head svg { width: 20px; height: 20px; }
+.filters__body { margin-top: 16px; }
+.filters__none { font-size: 14px; }
+.check { display: flex; align-items: center; gap: 10px; padding: 7px 0; cursor: pointer; font-size: 15px; }
+.check input {
+  appearance: none; width: 20px; height: 20px; border: 1px solid #fff; background: transparent; flex: none; margin: 0; cursor: pointer;
+  display: grid; place-content: center;
+}
+.check input:checked { background: var(--accent); border-color: var(--accent); }
+.check input:checked::after { content: ''; width: 10px; height: 6px; border: 2px solid #000; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.check input:disabled { opacity: 0.35; cursor: not-allowed; }
+.check input:disabled ~ span { opacity: 0.5; }
+.check__label { flex: 1; }
+.check__count { color: var(--text-soft); font-size: 14px; }
+.filters__more { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 15px; font-weight: 700; }
+.filters__more svg { width: 16px; height: 16px; }
+.price-range__row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.price-range__row .input { height: 40px; min-width: 0; background: var(--bg-panel); border-color: var(--bg-dark); border-width: 2px; }
+.price-range .btn { margin-bottom: 8px; }
+
+/* ---------- rating chip ---------- */
+.rating { color: var(--green); font-weight: 700; }
