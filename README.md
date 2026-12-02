@@ -53,8 +53,8 @@ cd frontend && npm ci && npm run dev                                    # app on
 
 ## Tests
 
-- `cd backend && composer test`: 52 PHPUnit integration tests against a real database (filters, facets, search typos, auth, throttling, ordering, paying, declined cards, concurrency and expiry of reservations).
-- `cd frontend && npm test && npm run typecheck`: 44 Vitest tests (money formatting, cart, search keyboard behaviour, URL ↔ filters, route guard, 401 handling, checkout resume).
+- `cd backend && composer test`: 54 PHPUnit integration tests against a real database (filters, facets, search typos, auth, throttling, ordering, paying, declined cards, concurrency and expiry of reservations).
+- `cd frontend && npm test && npm run typecheck`: 47 Vitest tests (money formatting, cart, search keyboard behaviour, URL ↔ filters, route guard, 401 handling, checkout resume).
 - End-to-end: a headless-Chrome script ran the whole journey (home → typo search → filter → product → cart → login redirect → register → declined card → paid → key shown → order history) against the live deployment.
 
 ## How I used AI
