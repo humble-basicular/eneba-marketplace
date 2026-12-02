@@ -9,10 +9,11 @@ Auth: `Authorization: Bearer <token>` (opaque random token, stored hashed in DB,
 ```ts
 type ProductCard = {
   id: number; slug: string; name: string;
+  title: string;                   // Eneba-style listing title, e.g. "Elden Ring (PC) Steam Key GLOBAL"; shown on cards, search, product H1
   type: { slug: string; name: string };        // game, dlc, gift-card, subscription, software, game-points
   platform: { slug: string; name: string };    // steam, psn, xbox, nintendo, ea-app, ubisoft-connect, rockstar, battle-net, epic
   region: { slug: string; name: string };      // global, europe, north-america, united-kingdom, ...
-  coverUrl: string | null;
+  coverUrl: string | null;         // portrait box art (Steam library_600x900, ~2:3); null for gift cards etc.
   fromPriceCents: number | null;   // cheapest in-stock offer, null = sold out
   msrpCents: number | null;        // list price, used for "-49%" display
   discountPercent: number | null;  // round((msrp - from) / msrp * 100) when > 0
@@ -57,7 +58,7 @@ The full results page uses `GET /api/products?q=...&sort=relevance`.
 Layout rows live in table `home_blocks` (position, enabled). `source` is the API path the frontend fetches for that block; the frontend never hardcodes block content or order.
 
 Block services (each reads its own table/query, independent; one failing must not break others):
-- `GET /api/blocks/banners` → `{ items: { id, title, subtitle, imageUrl, ctaLabel, ctaHref }[] }` (table `banners`)
+- `GET /api/blocks/banners` → `{ items: { id, variant: "wide" | "tall", title, subtitle, imageUrl, ctaLabel, ctaHref }[] }` (table `banners`, ordered by position). The first `wide` banner is the big hero (landscape art, e.g. Steam `library_hero.jpg`); `tall` banners are portrait tiles (Steam `library_600x900.jpg`) that fill the rest of the full-width hero row.
 - `GET /api/blocks/bestsellers` → `{ items: ProductCard[] }` (sales from `order_items` in last 30 days + seeded `popularity`)
 - `GET /api/blocks/deals` → `{ items: (ProductCard & { dealEndsAt: string })[] }` (table `deals`, active now)
 - `GET /api/blocks/new-releases` → `{ items: ProductCard[] }` (products by release_date desc, released already)
