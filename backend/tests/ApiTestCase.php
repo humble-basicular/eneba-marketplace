@@ -88,11 +88,13 @@ abstract class ApiTestCase extends TestCase
     /** Asserts the ProductCard shape from docs/API.md. */
     protected function assertProductCard(array $card): void
     {
-        foreach (['id', 'slug', 'name', 'type', 'platform', 'region', 'coverUrl', 'fromPriceCents', 'msrpCents', 'discountPercent', 'offersCount'] as $key) {
+        foreach (['id', 'slug', 'name', 'title', 'type', 'platform', 'region', 'coverUrl', 'fromPriceCents', 'msrpCents', 'discountPercent', 'offersCount'] as $key) {
             $this->assertArrayHasKey($key, $card);
         }
         $this->assertIsInt($card['id']);
         $this->assertIsInt($card['offersCount']);
+        $this->assertStringStartsWith($card['name'], $card['title']);
+        $this->assertStringEndsWith(mb_strtoupper($card['region']['name']), $card['title']);
         foreach (['type', 'platform', 'region'] as $named) {
             $this->assertSame(['slug', 'name'], array_keys($card[$named]));
         }

@@ -335,6 +335,7 @@ final class CatalogService
             'id' => (int) $r['id'],
             'slug' => $r['slug'],
             'name' => $r['name'],
+            'title' => self::listingTitle($r['name'], $r['type_slug'], $r['platform_slug'], $r['region_name']),
             'type' => ['slug' => $r['type_slug'], 'name' => $r['type_name']],
             'platform' => ['slug' => $r['platform_slug'], 'name' => $r['platform_name']],
             'region' => ['slug' => $r['region_slug'], 'name' => $r['region_name']],
@@ -344,6 +345,35 @@ final class CatalogService
             'discountPercent' => $discount,
             'offersCount' => (int) $r['offers_count'],
         ];
+    }
+
+    /** Device shown in brackets and the store word before "Key", per platform. */
+    private const LISTING = [
+        'steam' => ['PC', 'Steam'],
+        'epic' => ['PC', 'Epic Games'],
+        'ea-app' => ['PC', 'EA App'],
+        'ubisoft-connect' => ['PC', 'Ubisoft Connect'],
+        'rockstar' => ['PC', 'Rockstar'],
+        'battle-net' => ['PC', 'Battle.net'],
+        'psn' => ['PS5', 'PSN'],
+        'xbox' => ['PC/Xbox Series X|S', 'Xbox Live'],
+        'nintendo' => ['Nintendo Switch', 'eShop'],
+    ];
+
+    /**
+     * Eneba-style listing title, built in one place for every ProductCard:
+     *   game/DLC:  "Elden Ring (PC) Steam Key GLOBAL", "... (DLC) (PC) Steam Key GLOBAL"
+     *   others:    "Steam Gift Card 20 EUR EUROPE" (the name already says what it is)
+     */
+    public static function listingTitle(string $name, string $type, string $platform, string $region): string
+    {
+        $region = mb_strtoupper($region);
+        if (!in_array($type, ['game', 'dlc'], true) || !isset(self::LISTING[$platform])) {
+            return "$name $region";
+        }
+        [$device, $store] = self::LISTING[$platform];
+        $dlc = $type === 'dlc' ? ' (DLC)' : '';
+        return "$name$dlc ($device) $store Key $region";
     }
 
     /** Row with seller_* columns -> Seller shape. */

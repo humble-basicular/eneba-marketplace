@@ -19,6 +19,13 @@ final class Seeder
 {
     private const STEAM = 'https://cdn.cloudflare.steamstatic.com/steam/apps/';
 
+    /**
+     * App ids without portrait art (library_600x900.jpg and the _2x variant
+     * returned 404 when checked on 2 Dec 2026); these keep the landscape
+     * header.jpg. Every other seeded app id returned 200.
+     */
+    private const NO_PORTRAIT = [2933620, 2778580, 2138330, 378649, 1118010];
+
     private const TYPES = [
         ['game', 'Games', 'game'],
         ['dlc', 'DLC', 'dlc'],
@@ -159,7 +166,7 @@ final class Seeder
             $rows[] = [
                 $id, $slug, $name, $typeIds[$type], $platformIds[$platform], $regionIds[$region],
                 $desc, $dev, $pub, $release,
-                $appId ? self::STEAM . $appId . '/header.jpg' : null,
+                $appId ? self::coverUrl($appId) : null,
                 json_encode($screens, JSON_UNESCAPED_SLASHES),
                 $msrp, $pop, $rating, $ratingsCount,
             ];
@@ -241,23 +248,27 @@ final class Seeder
             ['new-releases', 'product_rail', 'New releases', '/api/blocks/new-releases', 5, 'true'],
         ]);
 
+        // Hero row: one wide landscape banner, then portrait tiles (Eneba's layout).
         $product = static fn (string $slug) => '/product/' . $slug;
-        $this->insert('banners', ['id', 'title', 'subtitle', 'image_url', 'cta_label', 'cta_href', 'position'], [
-            [1, 'Elden Ring: Shadow of the Erdtree', 'Return to the Lands Between for the biggest expansion yet',
-                self::STEAM . '1245620/library_hero.jpg', 'Buy now',
-                $product('elden-ring-shadow-of-the-erdtree-steam-global'), 1],
-            [2, 'Up to -60% on RPGs', 'Keys from trusted sellers, delivered instantly',
-                self::STEAM . '1086940/library_hero.jpg', 'Shop RPGs', '/store?genre=rpg', 2],
-            [3, 'Monster Hunter Wilds', 'Hunt together, pay less',
-                self::STEAM . '2246340/library_hero.jpg', 'See offers', $product('monster-hunter-wilds-steam-global'), 3],
-            [4, 'Gift cards and top-ups', 'Steam, PSN, Xbox, Nintendo and more',
-                self::STEAM . '1091500/library_hero.jpg', 'Browse gift cards', '/store?type=gift-card', 4],
-        ]);
-        foreach ([1 => 'elden-ring-shadow-of-the-erdtree-steam-global', 3 => 'monster-hunter-wilds-steam-global'] as $slug) {
-            if (!isset($productIds[$slug])) {
-                throw new \LogicException("Banner links to unknown product $slug");
+        $tall = static fn (int $appId) => self::STEAM . $appId . '/library_600x900.jpg';
+        $banners = [
+            ['wide', 'Mega Winter Sale', 'Up to -70% on thousands of games, gift cards and top-ups',
+                self::STEAM . '1091500/library_hero.jpg', 'Shop the sale', '/store?sort=discount'],
+            ['tall', 'Elden Ring', 'Rise, Tarnished', $tall(1245620), 'Buy now', $product('elden-ring-steam-global')],
+            ['tall', 'Baldur\'s Gate 3', 'Roll for initiative', $tall(1086940), 'Buy now', $product('baldurs-gate-3-steam-global')],
+            ['tall', 'Black Myth: Wukong', 'Become the Destined One', $tall(2358720), 'Buy now', $product('black-myth-wukong-steam-global')],
+            ['tall', 'Hollow Knight: Silksong', 'Hornet\'s journey begins', $tall(1030300), 'Buy now', $product('hollow-knight-silksong-nintendo-europe')],
+            ['tall', 'Monster Hunter Wilds', 'Hunt together, pay less', $tall(2246340), 'See offers', $product('monster-hunter-wilds-steam-global')],
+            ['tall', 'Kingdom Come: Deliverance II', 'Medieval, brutal, real', $tall(1771300), 'Buy now', $product('kingdom-come-deliverance-ii-steam-global')],
+        ];
+        $rows = [];
+        foreach ($banners as $i => [$variant, $title, $subtitle, $image, $cta, $href]) {
+            if (str_starts_with($href, '/product/') && !isset($productIds[substr($href, 9)])) {
+                throw new \LogicException("Banner links to unknown product $href");
             }
+            $rows[] = [$i + 1, $variant, $title, $subtitle, $image, $cta, $href, $i + 1];
         }
+        $this->insert('banners', ['id', 'variant', 'title', 'subtitle', 'image_url', 'cta_label', 'cta_href', 'position'], $rows);
 
         // Deals: well-known, in-stock products with a real discount, ending 1-10 days from now.
         $ids = $this->db->query(
@@ -322,6 +333,12 @@ final class Seeder
     private function ids(string $table): array
     {
         return $this->db->query("SELECT slug, id FROM $table")->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
+    /** Portrait box art (~2:3) like Eneba's cards; landscape header as fallback. */
+    public static function coverUrl(int $appId): string
+    {
+        return self::STEAM . $appId . (in_array($appId, self::NO_PORTRAIT, true) ? '/header.jpg' : '/library_600x900.jpg');
     }
 
     public static function slugify(string $s): string

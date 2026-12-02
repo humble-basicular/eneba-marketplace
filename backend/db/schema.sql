@@ -191,6 +191,7 @@ CREATE TABLE home_blocks (
 
 CREATE TABLE banners (
     id         serial PRIMARY KEY,
+    variant    text NOT NULL DEFAULT 'wide' CHECK (variant IN ('wide', 'tall')),  -- landscape hero or portrait tile
     title      text NOT NULL,
     subtitle   text NOT NULL DEFAULT '',
     image_url  text NOT NULL,

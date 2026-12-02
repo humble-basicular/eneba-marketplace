@@ -30,8 +30,16 @@ final class HomeTest extends ApiTestCase
 
     public function testBlockShapes(): void
     {
-        $banner = $this->get('/api/blocks/banners')->data()['items'][0];
-        $this->assertSame(['id', 'title', 'subtitle', 'imageUrl', 'ctaLabel', 'ctaHref'], array_keys($banner));
+        $banners = $this->get('/api/blocks/banners')->data()['items'];
+        $this->assertSame(['id', 'variant', 'title', 'subtitle', 'imageUrl', 'ctaLabel', 'ctaHref'], array_keys($banners[0]));
+        // Hero row: one wide landscape banner first, then portrait tiles.
+        $this->assertSame('wide', $banners[0]['variant']);
+        $this->assertStringEndsWith('library_hero.jpg', $banners[0]['imageUrl']);
+        $this->assertSame(array_fill(0, 6, 'tall'), array_column(array_slice($banners, 1), 'variant'));
+        foreach (array_slice($banners, 1) as $tile) {
+            $this->assertStringEndsWith('library_600x900.jpg', $tile['imageUrl']);
+            $this->assertStatus(200, $this->get('/api/products/' . substr($tile['ctaHref'], strlen('/product/'))));
+        }
 
         foreach ($this->get('/api/blocks/deals')->data()['items'] as $deal) {
             $this->assertProductCard($deal);

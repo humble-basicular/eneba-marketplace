@@ -183,6 +183,31 @@ final class CatalogTest extends ApiTestCase
         $this->assertSame(0, $product['offersCount']);
     }
 
+    public function testListingTitles(): void
+    {
+        $title = fn (string $slug) => $this->get('/api/products/' . $slug)->data()['product']['title'];
+        $this->assertSame('Elden Ring (PC) Steam Key GLOBAL', $title('elden-ring-steam-global'));
+        $this->assertSame('Elden Ring (PS5) PSN Key EUROPE', $title('elden-ring-psn-europe'));
+        $this->assertSame('Forza Horizon 5 (PC/Xbox Series X|S) Xbox Live Key GLOBAL', $title('forza-horizon-5-xbox-global'));
+        $this->assertSame('Hollow Knight: Silksong (Nintendo Switch) eShop Key EUROPE', $title('hollow-knight-silksong-nintendo-europe'));
+        $this->assertSame('Battlefield 2042 (PC) EA App Key TURKEY', $title('battlefield-2042-ea-app-turkey'));
+        $this->assertSame('Elden Ring: Shadow of the Erdtree (DLC) (PC) Steam Key GLOBAL', $title('elden-ring-shadow-of-the-erdtree-steam-global'));
+        $this->assertSame('Steam Gift Card 20 EUR EUROPE', $title('steam-gift-card-20-eur-steam-europe'));
+        $this->assertSame('Xbox Game Pass Ultimate 3 Months TURKEY', $title('xbox-game-pass-ultimate-3-months-xbox-turkey'));
+        $this->assertSame('Cuphead (Nintendo Switch) eShop Key NORTH AMERICA', $title('cuphead-nintendo-north-america'));
+    }
+
+    public function testCoversArePortraitWithHeaderFallback(): void
+    {
+        $covers = self::$db->query('SELECT cover_url FROM products WHERE cover_url IS NOT NULL')->fetchAll(\PDO::FETCH_COLUMN);
+        $portrait = array_filter($covers, fn ($u) => str_ends_with($u, '/library_600x900.jpg'));
+        $this->assertGreaterThan(100, count($portrait));
+        foreach ($covers as $url) {
+            $this->assertMatchesRegularExpression('#^https://cdn\.cloudflare\.steamstatic\.com/steam/apps/\d+/(library_600x900|header)\.jpg$#', $url);
+        }
+        $this->assertNull($this->get('/api/products/steam-gift-card-20-eur-steam-europe')->data()['product']['coverUrl']);
+    }
+
     public function testUnknownProductIs404(): void
     {
         $this->assertError(404, 'not_found', $this->get('/api/products/does-not-exist'));

@@ -31,11 +31,12 @@ final class HomeService
     public function banners(): array
     {
         $rows = $this->db->query(
-            'SELECT id, title, subtitle, image_url, cta_label, cta_href
+            'SELECT id, variant, title, subtitle, image_url, cta_label, cta_href
              FROM banners WHERE enabled ORDER BY position, id'
         )->fetchAll();
         return ['items' => array_map(static fn (array $r) => [
             'id' => (int) $r['id'],
+            'variant' => $r['variant'],
             'title' => $r['title'],
             'subtitle' => $r['subtitle'],
             'imageUrl' => $r['image_url'],
