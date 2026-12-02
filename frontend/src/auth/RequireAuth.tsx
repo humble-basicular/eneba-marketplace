@@ -18,7 +18,12 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** Only allow same-site relative paths as `next`, so ?next=https://evil.com can't redirect away. */
+/**
+ * Only allow same-site paths as `next`, so ?next=https://evil.com can't redirect away.
+ * Must start with exactly one "/"; "//host" and any backslash ("/\\host", which
+ * browsers treat like "//host") are rejected, as are control characters.
+ */
 export function safeNext(next: string | null, fallback = '/'): string {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
+  if (!next || !/^\/(?![/\\])/.test(next) || /[\\\u0000-\u001f]/.test(next)) return fallback;
+  return next;
 }

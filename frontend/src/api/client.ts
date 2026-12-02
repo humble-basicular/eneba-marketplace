@@ -3,7 +3,15 @@
 // - adds the bearer token when signed in
 // - turns the contract's error envelope into a typed ApiError
 
-const TOKEN_KEY = 'auth.token';
+export const TOKEN_KEY = 'auth.token';
+
+// Called when the server says our token is no longer valid (401 on a request that
+// carried a token). AuthProvider registers it so the signed-in user is cleared
+// everywhere at once, not just the token in storage.
+let onUnauthorized: (() => void) | null = null;
+export function setUnauthorizedHandler(fn: (() => void) | null): void {
+  onUnauthorized = fn;
+}
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -52,6 +60,11 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
   if (res.status === 204) return undefined as T;
 
   const data: unknown = await res.json().catch(() => null);
+  if (res.status === 401 && token) {
+    // Expired or revoked token (e.g. logged out in another tab): forget it.
+    setToken(null);
+    onUnauthorized?.();
+  }
   if (!res.ok) {
     const err = (data as { error?: { code?: string; message?: string; fields?: Record<string, string> } } | null)?.error;
     throw new ApiError(res.status, err?.code ?? 'http_' + res.status, err?.message ?? `Request failed (${res.status})`, err?.fields ?? {});

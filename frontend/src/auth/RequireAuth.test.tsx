@@ -46,5 +46,9 @@ describe('safeNext', () => {
     expect(safeNext('https://evil.com')).toBe('/');
     expect(safeNext('//evil.com')).toBe('/');
     expect(safeNext(null, '/orders')).toBe('/orders');
+    expect(safeNext('/\\evil.com')).toBe('/');
+    expect(safeNext('/orders\\x')).toBe('/');
+    expect(safeNext('/a\nb')).toBe('/');
+    expect(safeNext('/orders/12?x=1')).toBe('/orders/12?x=1');
   });
 });
