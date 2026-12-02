@@ -101,7 +101,7 @@ export const PRODUCTS: MockProduct[] = SEEDS.map((s, i) => {
   // 1–4 sellers, cheapest first; `price === null` → every offer has stock 0 (sold out).
   const offers: Offer[] = price === null
     ? [{ id: offerId++, seller: SELLERS[0]!, priceCents: 2999, stock: 0 }]
-    : SELLERS.slice(0, 1 + (i % 4)).map((seller, k) => ({
+    : SELLERS.slice(0, 1 + ((i + 3) % 5)).map((seller, k) => ({
         id: offerId++, seller, priceCents: Math.round(price * 100 * (1 + k * 0.07)), stock: k === 1 ? 3 : 20 + k,
       }));
   const inStock = offers.filter((o) => o.stock > 0);

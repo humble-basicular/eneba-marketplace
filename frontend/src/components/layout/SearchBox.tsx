@@ -31,7 +31,9 @@ export function SearchBox({ autoFocus = false, onDone }: { autoFocus?: boolean; 
   const items = q.length >= 2 ? data?.items ?? [] : [];
 
   // New results → reset the highlight so Enter doesn't open a stale row.
-  useEffect(() => setActive(-1), [q]);
+  useEffect(() => {
+    setActive(-1);
+  }, [q]);
 
   // Close when clicking anywhere outside the search box.
   useEffect(() => {

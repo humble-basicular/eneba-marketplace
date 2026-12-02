@@ -44,6 +44,7 @@
 /* ---------- rails ---------- */
 .rail { position: relative; }
 .rail__track {
+  position: relative; /* containing block for absolutely positioned children (e.g. .sr-only), so they scroll/clip with the track */
   display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity;
   scrollbar-width: none; padding-bottom: 2px;
 }

@@ -31,8 +31,10 @@
 .breadcrumb a:hover { color: #fff; text-decoration: underline; }
 .breadcrumb [aria-current] { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .product__layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 30px; align-items: start; }
-.product__head { display: grid; grid-template-columns: 224px 1fr; gap: 30px; margin-bottom: 30px; }
-.product__cover { width: 224px; height: 314px; object-fit: cover; }
+.product__head { display: grid; grid-template-columns: 300px 1fr; gap: 30px; margin-bottom: 30px; align-items: start; }
+/* Covers are landscape Steam capsules, so keep their natural ratio instead of Eneba's portrait crop. */
+.product__cover { width: 300px; height: auto; aspect-ratio: 460 / 215; object-fit: cover; }
+.product__cover.cover--tile { aspect-ratio: auto; height: 300px; }
 .product__cover.cover--tile span { font-size: 24px; }
 .product__title { font-size: 26px; font-weight: 700; line-height: 1.25; margin-bottom: 40px; }
 .product__meta { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.15); font-size: 13px; color: var(--text-muted); }
@@ -161,9 +163,13 @@
   .store__filter-btn svg { width: 20px; height: 20px; }
   .store__bar { flex-wrap: wrap; }
   .store__count { flex-basis: 100%; color: var(--text-soft); }
-  .product__layout { grid-template-columns: 1fr; }
+  .product__layout { grid-template-columns: minmax(0, 1fr); }
   .buybox { position: static; }
-  .product__side { order: -1; }
+  /* Mobile order like Eneba: cover + title, then the buy box, then everything else. */
+  .product__main { display: contents; }
+  .product__main > * { order: 2; }
+  .product__main > .product__head { order: 0; }
+  .product__side { order: 1; margin-bottom: 30px; }
   .cart, .checkout { grid-template-columns: 1fr; }
 }
 
@@ -183,13 +189,17 @@
   .banner-tile__text h2 { font-size: 16px; }
   .banner-tile__text p { display: none; }
   .banner-tile__text .btn { height: 30px; font-size: 13px; margin-top: 8px; }
+  .rail__arrow { display: none; } /* touch screens swipe instead */
   .band { padding: 28px 0; }
   .band .section-title { margin-bottom: 20px; }
-  .product__head { grid-template-columns: 100px 1fr; gap: 16px; }
-  .product__cover { width: 100px; height: 140px; }
+  .product__head { grid-template-columns: 120px 1fr; gap: 16px; }
+  .product__cover { width: 120px; }
+  .product__cover.cover--tile { height: 120px; }
+  .product__cover.cover--tile span { font-size: 13px; }
   .product__title { font-size: 18px; margin-bottom: 16px; }
   .features { grid-column: 1 / -1; grid-template-columns: 1fr; gap: 16px; }
   .product__info { display: contents; }
+  .product__meta { grid-column: 1 / -1; }
   .offer { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 12px; }
   .offer__seller { grid-column: 1; grid-row: 1; }
   .offer__stock { grid-column: 1; grid-row: 2; }

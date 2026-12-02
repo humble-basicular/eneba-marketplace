@@ -28,7 +28,9 @@ export function StorePage() {
   const apply = (patch: Partial<StoreFilters>) => setParams(filtersToParams(updateFilters(filters, patch)));
 
   // Scroll to the top when the page number changes.
-  useEffect(() => window.scrollTo({ top: 0 }), [filters.page]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [filters.page]);
 
   const total = data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));

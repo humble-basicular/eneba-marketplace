@@ -53,8 +53,9 @@ ul { margin: 0; padding: 0; list-style: none; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-.container { width: 100%; max-width: calc(var(--container) + 40px); margin: 0 auto; padding: 0 20px; }
-.container--wide { max-width: 1440px; padding: 0 40px; }
+/* Side padding only (padding-left/right), so pages can add their own top/bottom padding. */
+.container { width: 100%; max-width: calc(var(--container) + 40px); margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.container--wide { max-width: 1440px; padding-left: 40px; padding-right: 40px; }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -94,7 +95,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 /* ---------- shared bits ---------- */
-.page { padding: 32px 0 64px; }
+.page { padding-top: 32px; padding-bottom: 64px; } /* only vertical: .container owns the side padding */
 .page-title { font-size: 30px; font-weight: 700; margin-bottom: 24px; line-height: 1.2; }
 .page-status { padding: 48px 20px; text-align: center; color: var(--text-soft); }
 .panel { background: var(--bg-dark); padding: 24px; }
@@ -123,7 +124,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 .status-badge--cancelled { background: var(--pink); color: #fff; }
 
 @media (max-width: 767px) {
-  .container--wide { padding: 0 16px; }
-  .container { padding: 0 16px; }
+  .container, .container--wide { padding-left: 16px; padding-right: 16px; }
   .page-title, .section-title { font-size: 22px; }
 }

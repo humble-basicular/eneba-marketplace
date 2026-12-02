@@ -45,7 +45,7 @@
 .user-menu__list a:hover, .user-menu__list button:hover { background: var(--violet); }
 
 .header__nav { background: var(--bg-nav); }
-.header__nav-row { display: flex; align-items: center; gap: 20px; height: 50px; overflow-x: auto; scrollbar-width: none; }
+.header__nav-row { position: relative; display: flex; align-items: center; gap: 20px; height: 50px; overflow-x: auto; scrollbar-width: none; }
 .header__nav-cats { display: inline-flex; align-items: center; gap: 10px; }
 .header__nav-cats svg { width: 24px; height: 24px; }
 .header__nav-link, .header__nav-cats { font-size: 16px; white-space: nowrap; color: #fff; }
