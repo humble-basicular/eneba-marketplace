@@ -2726,6 +2726,758 @@ PDF file read: /Users/matasbasinskas/Library/CloudStorage/<author-email>/My Driv
 ```
 </details>
 
+## Assistant · 2026-12-02 07:59:18
+
+Draft created with the CV attached. Now exporting the final chat log, pushing, and checking that the links in the draft work.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd ~/Code/eneba-marketplace && S=~/.claude-2/projects/-Users-matasbasinskas-Jarvis-Systems/d1f4a59b-b31d-4f62-a75e-105681fa6b3a && python3 tools/export_ai_log.py $S.jsonl $S/subagents > docs/AI_LOG.md && wc -c docs/AI_LOG.md && grep -cE \"npg_[A-Za-z0-9]{6}|postgres://<redacted>" docs/AI_LOG.md; grep -c \"<system-reminder>\" docs/AI_LOG.md; git add docs/AI_LOG.md && git commit -qm \"Docs: full AI conversation log (lead agent + sub-agents)\" && git push -q && for u in https://github.com/humble-basicular/eneba-marketplace https://github.com/humble-basicular/eneba-marketplace/blob/main/docs/AI_LOG.md https://eneba-intern-marketplace.vercel.app/ ; do curl -s -o /dev/null -w \"%{http_code} $u\\n\" $u; done",
+ "timeout": 120000
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+522945 docs/AI_LOG.md
+0
+0
+200 https://github.com/humble-basicular/eneba-marketplace
+503 https://github.com/humble-basicular/eneba-marketplace/blob/main/docs/AI_LOG.md
+200 https://eneba-intern-marketplace.vercel.app/
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "sleep 5; curl -s -o /dev/null -w \"%{http_code} blob\\n\" https://github.com/humble-basicular/eneba-marketplace/blob/main/docs/AI_LOG.md; curl -s -o /dev/null -w \"%{http_code} raw\\n\" https://raw.githubusercontent.com/humble-basicular/eneba-marketplace/main/docs/AI_LOG.md; gh api repos/humble-basicular/eneba-marketplace/contents/docs/AI_LOG.md -q .size"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+200 blob
+200 raw
+522945
+```
+</details>
+
+**Tool call · mcp__t3-code__t3_thread_update**
+
+```json
+{
+ "action": "continuation",
+ "clientRequestId": "eneba-assignment-objective-complete",
+ "continuation": {
+  "sourceRunId": "run:thread:beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b:ordinal:1",
+  "expectedRevision": "command:mcp:04c33d49-206f-4cbf-9e07-d119da564779:thread-update:beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b:continuation:eneba-assignment-objective-v1",
+  "status": "complete",
+  "objective": "Complete the Eneba Software Engineer Intern homework and draft the reply.",
+  "remainingWork": "None for the agent. Matas: read INTERVIEW-PREP.md, fix CV line about empty GitHub, review and send the Gmail draft.",
+  "progressKey": "eneba-9-done"
+ }
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+{"_tag":"OrchestratorMcpFailure","code":"orchestration_error","message":"Unable to continuation for thread beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b: Failed to dispatch orchestration command thread.metadata.update (command:mcp:04c33d49-206f-4cbf-9e07-d119da564779:thread-update:beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b:continuation:eneba-assignment-objective-complete)."}
+```
+</details>
+
+## Assistant · 2026-12-02 07:59:58
+
+[Certain] The assignment is built, deployed and ready to submit. I haven't sent anything to Eneba: the reply to internship@eneba.com is a draft in your Gmail with your CV attached.
+
+- **Live app:** https://eneba-intern-marketplace.vercel.app. Test card `4242 4242 4242 4242` pays, `4000 0000 0000 0002` is declined.
+- **GitHub (public):** https://github.com/humble-basicular/eneba-marketplace
+- **Full AI chat log:** `docs/AI_LOG.md` in the repo. Your private instructions for other projects and all passwords/keys are stripped out.
+- **What it does:** every part of the brief.
+  - Store with filters, sorting and paging.
+  - Homepage made of blocks that each load from their own endpoint and table.
+  - Search that copes with typos ("eldn ring" finds Elden Ring).
+  - Product page comparing offers from several sellers.
+  - Cart and checkout: the keys are held for 15 minutes, payment is simulated, and the key is shown after paying.
+  - Sign-in, with checkout and order history only for signed-in users.
+  - Styling measured from eneba.com.
+- **Stack:** React + TypeScript, plain PHP 8.3, Postgres (free Neon database), hosted on Vercel's free plan.
+
+**Before you send, 3 things:**
+1. **Your CV contradicts the submission.** `Matas-Basinskas-CV.pdf` says "My GitHub is empty on purpose", but this repo is now public on it. Change that line, or send as is if you don't mind.
+2. **Check the GitHub username.** The repo is on `humble-basicular`, the account the `gh` command line is logged into on this Mac. If that isn't the account you want Eneba to see, tell me.
+3. **Prepare to explain the code.** The log shows the agents wrote everything from one prompt, and Eneba says you must be able to explain your code. I wrote `Personal Everything/CV/Eneba/INTERVIEW-PREP.md` in Drive: how to run it yourself, which 8 files to read, and likely questions with answers. Plan about 2 hours. The deadline is about 9 Dec.
+
+Done:
+- Spec and design reference.
+- Backend and frontend, built by two Claude sub-agents in parallel.
+- A separate Claude review over 2 rounds, approved; all its findings were fixed except one minor one (a fast computer clock can end the checkout countdown early).
+- A production bug fixed: checkout failed only on Vercel, because PHP 8.3 and Neon's connection pool don't mix inside transactions, so it now uses a direct database connection.
+- The repo, the log file and the email draft.
+
+Verified:
+- **Tests:** backend 52 pass, frontend 44 pass, type check clean.
+- **Live site:** a headless-browser run of the full buy flow passed after the last deploy (search with a typo, filters, product page, sign-in redirect, register, declined card, payment, key shown, order history, mobile layout).
+- **Login lockout:** after 10 wrong passwords the 11th attempt is blocked.
+- **Links:** the repo, the log and the live URL all load.
+- **Secrets:** the repo was scanned for passwords and keys; none found.
+
+Not verified:
+- The draft's look in Gmail. Open it and read it before sending.
+- Load on the free hosting.
+- Product images come from Steam's public servers; if Steam changes those links, covers will break.
+
+Next (you): fix the CV line, do the interview prep, then send the draft.
+
+Two side notes:
+- The Vercel project sits on your `jarvisworksco` account. That's why `jarvisworksco` appears in the log.
+- This was personal, so I didn't log it in the Jarvis Systems hub.
+
+*[image attached]*
+
+## User · 2026-12-02 08:08:18
+
+AI Powerhouse task control: sourceRunId=run:thread:beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b:ordinal:7; expectedRevision=command:mcp:04c33d49-206f-4cbf-9e07-d119da564779:thread-update:beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b:continuation:eneba-assignment-objective-v1; objective status=paused. Rearm it with t3_thread_update action="continuation" only if the user asks to continue that objective.
+
+User message:
+did you check everything visually? did we have to copy the eneba logo? and [Image: image.png; ref=image_641e3dc8-5f64-41a2-bbd8-9e375364bbc9] does all of this match? visually also?
+
+<t3_context version="1">
+<context kind="image" id="image_641e3dc8-5f64-41a2-bbd8-9e375364bbc9">
+name: image.png
+mimeType: image/png
+sizeBytes: 2662224
+attachmentId: beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b-317fd67a-852c-48bd-b76d-ef10ec873902
+</context>
+</t3_context>
+
+[Attached image "image.png" is saved at: /Users/matasbasinskas/.ai-powerhouse/userdata/attachments/beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b-317fd67a-852c-48bd-b76d-ef10ec873902.png]
+
+## User · 2026-12-02 08:08:18
+
+[Image: source: /private/tmp/claude-501/-Users-matasbasinskas-Jarvis-Systems/d1f4a59b-b31d-4f62-a75e-105681fa6b3a/images/2.png, original 4480x1582, displayed at 2000x706. Multiply coordinates by 2.24 to map to original image.]
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-cap && cat > cmp.mjs <<'EOF'\nimport puppeteer from 'puppeteer-core';\nconst b = await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:'new'});\nconst p = await b.newPage();\nawait p.setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');\nconst W=+process.argv[2]||1920;\nconst pairs=[['eneba-home','https://www.eneba.com/'],['ours-home','https://eneba-intern-marketplace.vercel.app/'],['eneba-product','https://www.eneba.com/steam-elden-ring-steam-key-global'],['ours-product','https://eneba-intern-marketplace.vercel.app/product/elden-ring-steam-global'],['eneba-store','https://www.eneba.com/store/all'],['ours-store','https://eneba-intern-marketplace.vercel.app/store']];\nawait p.setViewport({width:W,height:1080});\nfor (const [n,u] of pairs){ await p.goto(u,{waitUntil:'networkidle2',timeout:60000}).catch(()=>{}); await new Promise(r=>setTimeout(r,3000));\n await p.evaluate(()=>{for(const e of document.querySelectorAll('[class*=ookie],[class*=onsent],[role=dialog]')) e.remove()});\n await p.screenshot({path:`/tmp/eneba-cmp/${n}-${W}.png`}); }\nawait b.close();\nEOF\nmkdir -p /tmp/eneba-cmp && node cmp.mjs 1920 && node cmp.mjs 1440 && ls /tmp/eneba-cmp",
+ "timeout": 300000
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+eneba-home-1440.png
+eneba-home-1920.png
+eneba-product-1440.png
+eneba-product-1920.png
+eneba-store-1440.png
+eneba-store-1920.png
+ours-home-1440.png
+ours-home-1920.png
+ours-product-1440.png
+ours-product-1920.png
+ours-store-1440.png
+ours-store-1920.png
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+## User · 2026-12-02 08:10:12
+
+just make this flawless and well send them it 100% complete
+
+**Tool call · mcp__t3-code__t3_thread_update**
+
+```json
+{
+ "action": "continuation",
+ "clientRequestId": "eneba-polish-rearm-v1",
+ "continuation": {
+  "sourceRunId": "run:thread:beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b:ordinal:7",
+  "expectedRevision": "command:mcp:04c33d49-206f-4cbf-9e07-d119da564779:thread-update:beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b:continuation:eneba-assignment-objective-v1",
+  "execution": "until_complete",
+  "status": "active",
+  "objective": "Make the Eneba homework visually flawless vs eneba.com at 1440 and 1920 (home banner/carousel, category icons, logo, store, product, mobile), redeploy, re-verify, fix CV GitHub line, regenerate AI log, then send the application email to internship@eneba.com (Matas: 'just make this flawless and well send them it 100% complete').",
+  "remainingWork": "1 side-by-side visual diff eneba vs ours; 2 fix defects; 3 redeploy + e2e + screenshots at 1440/1920/390; 4 CV line; 5 final log; 6 send email.",
+  "progressKey": "eneba-polish-1"
+ }
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+{"_tag":"OrchestratorMcpFailure","code":"orchestration_error","message":"Unable to continuation for thread beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b: Failed to dispatch orchestration command thread.metadata.update (command:mcp:04c33d49-206f-4cbf-9e07-d119da564779:thread-update:beaa298e-8f5d-49ee-8c69-dd8d2b3dc63b:continuation:eneba-polish-rearm-v1)."}
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-cmp && for n in home product store; do ffmpeg -loglevel error -y -i eneba-$n-1920.png -i ours-$n-1920.png -filter_complex \"[0]scale=1200:-1[a];[1]scale=1200:-1[b];[a][b]vstack\" cmp-$n-1920.jpg; done; ls cmp*"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+cmp-home-1920.jpg
+cmp-product-1920.jpg
+cmp-store-1920.jpg
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cmp-home-1920.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cmp-product-1920.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cmp-store-1920.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-cap && cat > measure.mjs <<'EOF'\nimport puppeteer from 'puppeteer-core';\nconst b = await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:'new'});\nconst p = await b.newPage();\nawait p.setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');\nfor (const W of [1920,1440,390]) {\n await p.setViewport({width:W,height:1000});\n await p.goto('https://www.eneba.com/',{waitUntil:'networkidle2',timeout:60000}).catch(()=>{}); await new Promise(r=>setTimeout(r,2500));\n const r = await p.evaluate(()=>{\n  const box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]};\n  // hero: largest images near top\n  const imgs=[...document.querySelectorAll('img')].map(i=>({src:(i.currentSrc||i.src).slice(0,90),b:box(i)})).filter(i=>i.b[1]<700&&i.b[2]>100).slice(0,10);\n  const card=[...document.querySelectorAll('a,div')].find(e=>/Add to cart/.test(e.innerText||'')&&e.getBoundingClientRect().width<300&&e.getBoundingClientRect().width>150);\n  const cardImg=card?card.querySelector('img'):null;\n  const logo=document.querySelector('header a img, header svg'); \n  return {imgs, card:box(card), cardImg:box(cardImg), cardImgSrc:cardImg&&(cardImg.currentSrc||cardImg.src).slice(0,100)};\n });\n console.log(W, JSON.stringify(r));\n}\nawait b.close();\nEOF\nnode measure.mjs",
+ "timeout": 180000
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+1920 {"imgs":[{"src":"https://static.eneba.games/branding/v2/logoFull.svg","b":[360,24,155,48]},{"src":"https://static.eneba.games/branding/v2/logoFull.svg","b":[-380,15,102,32]}],"card":[360,739,224,458],"cardImg":[361,740,222,311],"cardImgSrc":"https://imgproxy.eneba.games/5KH5PbydU4nJtjaRRk0gcH66cO7QPLdfQy9kGnid5k4/rs:fit:300/ar:1/czM6Ly9wcm9"}
+1440 {"imgs":[{"src":"https://static.eneba.games/branding/v2/logoFull.svg","b":[120,24,155,48]},{"src":"https://imgproxy.eneba.games/5KH5PbydU4nJtjaRRk0gcH66cO7QPLdfQy9kGnid5k4/rs:fit:300/ar:1/c","b":[121,644,222,311]},{"src":"https://imgproxy.eneba.games/qmQ6g7pZbbAyQrWY9YXkRTwJGwzwd14WVw_i8kTEMkA/rs:fit:300/ar:1/c","b":[365,644,222,311]},{"src":"https://imgproxy.eneba.games/HFctKs2s7yb7zhAs0t_IixbCiF7Ewpe_gj15SCBhQMY/rs:fit:300/ar:1/c","b":[609,644,222,311]},{"src":"https://imgproxy.eneba.games/IJzTiVNTXzdoTZ8Cx8Ldt3uE4UPumF4YmwZvxD17rts/rs:fit:300/ar:1/c","b":[853,644,222,311]},{"src":"https://imgproxy.eneba.games/kAFMd4-5gB3w5KwK7crr5Bok329MQ_pKBvhJC26-8Zg/rs:fit:300/ar:1/c","b":[1096,643,224,314]},{"src":"https://static.eneba.games/branding/v2/logoFull.svg","b":[-380,15,102,32]}],"card":[120,643,224,458],"cardImg":[121,644,222,311],"cardImgSrc":"https://imgproxy.eneba.games/5KH5PbydU4nJtjaRRk0gcH66cO7QPLdfQy9kGnid5k4/rs:fit:300/ar:1/czM6Ly9wcm9"}
+390 {"imgs":[{"src":"https://static.eneba.games/9b35a9095c42fb593f03.png","b":[20,396,107,71]},{"src":"https://static.eneba.games/cd7b069788375466eed5.png","b":[142,396,107,71]},{"src":"https://static.eneba.games/77b7dedacd3c7ea3e236.png","b":[263,396,107,71]},{"src":"https://static.eneba.games/branding/v2/logoFull.svg","b":[-370,11,102,32]}],"card":null,"cardImg":null,"cardImgSrc":null}
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd ~/Code/eneba-marketplace && python3 - <<'EOF'\np='docs/API.md'; s=open(p).read()\ns=s.replace(\"  id: number; slug: string; name: string;\\n\",\"  id: number; slug: string; name: string;\\n  title: string;                   // Eneba-style listing title, e.g. \\\"Elden Ring (PC) Steam Key GLOBAL\\\"; shown on cards, search, product H1\\n\",1)\ns=s.replace(\"  coverUrl: string | null;\\n\",\"  coverUrl: string | null;         // portrait box art (Steam library_600x900, ~2:3); null for gift cards etc.\\n\",1)\ns=s.replace(\"- `GET /api/blocks/banners` → `{ items: { id, title, subtitle, imageUrl, ctaLabel, ctaHref }[] }` (table `banners`)\",\n\"- `GET /api/blocks/banners` → `{ items: { id, variant: \\\"wide\\\" | \\\"tall\\\", title, subtitle, imageUrl, ctaLabel, ctaHref }[] }` (table `banners`, ordered by position). The first `wide` banner is the big hero (landscape art, e.g. Steam `library_hero.jpg`); `tall` banners are portrait tiles (Steam `library_600x900.jpg`) that fill the rest of the full-width hero row.\")\nopen(p,'w').write(s)\nEOF\ngit add docs/API.md && git commit -qm \"Contract: ProductCard.title, portrait coverUrl, banner variant wide/tall\" && git log --oneline | head -1"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+a1c6f0c Contract: ProductCard.title, portrait coverUrl, banner variant wide/tall
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · SendMessage**
+
+```json
+{
+ "to": "a69b50144b7e03c1e",
+ "summary": "Backend visual-parity data changes",
+ "message": "New round: visual parity with eneba.com. Contract updated in commit a1c6f0c (docs/API.md) — read the diff. Backend changes (only backend/; commit with `git add backend`):\n1) ProductCard gets `title`: Eneba listing style. Games/DLC: \"<name> (<device>) <Store> Key <REGIONS>\" e.g. \"Elden Ring (PC) Steam Key GLOBAL\", \"Helldivers 2 (PS5) PSN Key EUROPE\", \"Forza Horizon 5 (PC/Xbox Series X|S) Xbox Live Key GLOBAL\", \"Mario Kart 8 Deluxe (Nintendo Switch) eShop Key EUROPE\", EA App → \"(PC) EA App Key\", Ubisoft → \"(PC) Ubisoft Connect Key\", Rockstar → \"(PC) Rockstar Key\", Battle.net → \"(PC) Battle.net Key\", Epic → \"(PC) Epic Games Key\"; DLC same pattern with \"(DLC)\" after the name like Eneba (\"Elden Ring: Shadow of the Erdtree (DLC) (PC) Steam Key GLOBAL\"). Gift cards/subscriptions/game points: \"<name> <REGION>\" (e.g. \"Steam Wallet Gift Card 20 EUR EUROPE\"). Region uppercase. Compute it in one place (CatalogService card mapper), used everywhere ProductCard appears. Search must also match on title words? Keep search on name (fine).\n2) coverUrl = portrait box art: https://cdn.cloudflare.steamstatic.com/steam/apps/<appid>/library_600x900.jpg (verify 200 for each appid; also try library_600x900_2x.jpg; fallback keep header.jpg). Update seed data AND write an idempotent data migration (backend/db/migrations/002_portrait_covers.sql generated from the verified list: UPDATE products SET cover_url=... WHERE slug=...) so production Neon can be updated without wiping orders/users.\n3) Banners: add column `variant` ('wide'|'tall', migration 003 with ALTER TABLE ... ADD COLUMN IF NOT EXISTS + data). Seed: 1 wide hero (Steam library_hero.jpg of a big game, verify 200; title like \"Mega Winter Sale\", subtitle, CTA to /store?sort=discount) + 6 tall tiles using library_600x900 of popular games, short punchy titles + CTAs to product pages. Migration must replace production banner rows (DELETE + INSERT is fine, banners have no FKs).\n4) Update tests for title + banner variant; composer test green.\nReport the exact production commands to apply migrations (I run them). Keep it short.",
+ "type": "message",
+ "recipient": "a69b50144b7e03c1e",
+ "recipient_kind": "agent",
+ "content": "New round: visual parity with eneba.com. Contract…"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+{"success":true,"message":"Resuming agent a69b501","resumedAgentId":"a69b50144b7e03c1e","pin":{"id":"a69b50144b7e03c1e","name":"a69b50144b7e03c1e","ref":"4c7f2a"}}
+```
+</details>
+
+**Tool call · SendMessage**
+
+```json
+{
+ "to": "a5305d3d748fea8c7",
+ "summary": "Frontend visual parity fixes",
+ "message": "New round: make the UI visually match eneba.com at 390, 1440 AND 1920 widths (Matas saw it broken on a wide screen). Contract updated in commit a1c6f0c (docs/API.md: ProductCard.title, portrait coverUrl, banner variant). Backend is adding these now; use `title` with fallback to `name` until it lands. Side-by-side comparisons (eneba on top, ours below) at /tmp/eneba-cmp/cmp-home-1920.jpg, cmp-product-1920.jpg, cmp-store-1920.jpg; raw shots /tmp/eneba-cmp/{eneba,ours}-{home,product,store}-{1440,1920}.png. Measured on eneba.com: product card 224×458 px, cover 222×311 (portrait, object-fit cover), header logo 155×48 at x=360 on 1920 (content container 1200 px), product page container ~1600 px at 1920.\nFix (only frontend/, commit with `git add frontend`):\n1) Hero banner: full-bleed (edge to edge at every width), height ≈ 20vw clamped (~288 px at 1440, ~384 at 1920); first `wide` banner takes the remaining space (~65–70%), `tall` tiles (portrait art, ~1:2) fill the rest to the right edge, as many as fit; no carousel arrows over content (Eneba has none); text never clipped. Mobile: wide banner full width + tall tiles in a horizontally scrollable row below or hidden — check eneba-ref docs/design-ref/home-m.png.\n2) Category rail: real brand icons instead of letter circles — use the `simple-icons` npm package (CC0) for steam, playstation, xbox, nintendo(switch), ea, ubisoft, epicgames, rockstargames, battledotnet; line icons for Games/DLC/Gift Cards/Subscriptions/Game Points are fine. Items must fit inside the 1200 container with arrows outside the items (never overlapping/clipping a label like \"Ubisoft Co…\"); hide arrows if everything fits.\n3) Product card: portrait cover area 222×311 like Eneba (object-fit: cover), platform strip at bottom of cover, then title (2-line clamp, use `title`), region, price, buttons — overall ~224×458. Gift cards without cover: branded portrait tile.\n4) Product page: portrait cover (~224×314), H1 = title, container ~1600 px max at wide widths like Eneba; buy box top-right.\n5) Header: add Eneba's \"🇪🇺 English EU | EUR\" selector look between search and icons (static display or simple non-functional menu is fine).\n6) Check no element overflows horizontally and nothing looks unfinished at 390/768/1024/1440/1920/2560. Compare each against the eneba screenshots and fix remaining visible differences you can (spacing, font sizes, section band colou
+… [355 more characters truncated]
+```
+
+<details><summary>Tool result</summary>
+
+```
+{"success":true,"message":"Resuming agent a5305d3","resumedAgentId":"a5305d3d748fea8c7","pin":{"id":"a5305d3d748fea8c7","name":"a5305d3d748fea8c7","ref":"7aa630"}}
+```
+</details>
+
+## Assistant · 2026-12-02 08:12:12
+
+Both builders are running. Meanwhile I'm fixing the CV line that says your GitHub is empty.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd \"$HOME/Library/CloudStorage/<author-email>/My Drive/Personal Everything/CV\" && grep -n \"GitHub\\|jarvisweb.lt\" cv-eneba.html"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+7:<div class="c">Kaunas, Lithuania · +370 676 99395 · <author-email> · jarvisweb.lt</div>
+13:<p class="c" style="margin:0 0 6px">(My GitHub is empty on purpose: everything below is in private repos because it runs real clients' businesses. Happy to walk through it live.)</p>
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd \"$HOME/Library/CloudStorage/<author-email>/My Drive/Personal Everything/CV\" && mkdir -p ~/.cv-backup && cp cv-eneba.html Matas-Basinskas-CV.pdf ~/.cv-backup/ && python3 - <<'EOF'\np='cv-eneba.html'; s=open(p).read()\ns=s.replace(\"(My GitHub is empty on purpose: everything below is in private repos because it runs real clients' businesses. Happy to walk through it live.)\",\n\"(The client work below is in private repos because it runs real businesses; happy to walk through it live. Public example: github.com/humble-basicular/eneba-marketplace, this homework.)\")\nopen(p,'w').write(s)\nEOF\n\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=/tmp/cv-new.pdf \"file://$PWD/cv-eneba.html\" 2>/dev/null; ls -la /tmp/cv-new.pdf",
+ "timeout": 60000
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+-rw-r--r--@ 1 matasbasinskas  wheel  52413 Dec  2 10:12 /tmp/cv-new.pdf
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/cv-new.pdf"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+PDF file read: /tmp/cv-new.pdf (51.2KB)
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cp /tmp/cv-new.pdf \"$HOME/Library/CloudStorage/<author-email>/My Drive/Personal Everything/CV/Matas-Basinskas-CV.pdf\" && shasum -a 256 \"$HOME/Library/CloudStorage/<author-email>/My Drive/Personal Everything/CV/Matas-Basinskas-CV.pdf\" | cut -c1-64"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+c032cc84527cbedebf743986d06501d5d5f8b2455c0ae5603673d8e23e861064
+```
+</details>
+
+## Assistant · 2026-12-02 08:12:33
+
+The CV now points to the public repo; the old CV and its source file are backed up in `~/.cv-backup/`. Waiting on the two builders.
+
+## User · 2026-12-02 08:14:34
+
+<task-notification>
+<task-id>a69b50144b7e03c1e</task-id>
+<tool-use-id>toolu_012qLMG4eLcvSkrEMqok6y1o</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-matasbasinskas-Jarvis-Systems/d1f4a59b-b31d-4f62-a75e-105681fa6b3a/tasks/a69b50144b7e03c1e.output</output-file>
+<status>completed</status>
+<summary>Agent "Build PHP backend" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>[Certain] All four items are done and committed as `5387c62` (only `backend/` staged); `composer test` passes with **54 tests, 1890 assertions**, and `php -l` passes on every file.
+
+**Production commands** (run from the repo root; each file can safely be run again):
+```bash
+cd backend
+psql "$DATABASE_URL_UNPOOLED" -v ON_ERROR_STOP=1 -f db/migrations/001_login_attempts.sql   # only if not applied yet
+psql "$DATABASE_URL_UNPOOLED" -v ON_ERROR_STOP=1 -f db/migrations/002_portrait_covers.sql
+psql "$DATABASE_URL_UNPOOLED" -v ON_ERROR_STOP=1 -f db/migrations/003_banner_variants.sql
+```
+The listing titles need no migration: they are built in code from existing columns, so they go live with the deploy.
+
+1. **Titles.** `CatalogService::listingTitle()` builds the title in one place, inside the card mapper, so every ProductCard gets it.
+   - Games: `Elden Ring (PC) Steam Key GLOBAL`, `Elden Ring (PS5) PSN Key EUROPE`, `Forza Horizon 5 (PC/Xbox Series X|S) Xbox Live Key GLOBAL`, `Cuphead (Nintendo Switch) eShop Key NORTH AMERICA`.
+   - DLC: `Elden Ring: Shadow of the Erdtree (DLC) (PC) Steam Key GLOBAL`.
+   - Gift cards, subscriptions and points: `Steam Gift Card 20 EUR EUROPE`.
+   - Every PSN product shows "PS5".
+   - I kept the existing product names. Your "Steam Wallet Gift Card" example would have meant renaming products in production too.
+   - Search still matches on the name only.
+2. **Covers.** I checked the portrait image for all 121 Steam ids with curl: 116 return 200. Five have neither the 1x nor the 2x portrait (Black Ops 6 and four DLC), so they keep `header.jpg`. Seeded products now have 122 portrait covers, 5 header covers and 19 with no cover (gift cards and the like). Migration 002 holds the 122 `UPDATE … WHERE slug=…` lines. They match production only if production was seeded from the same data, which I believe is true because the seed is deterministic.
+3. **Banners.** A new `variant` column (`wide`/`tall`) is in the schema and the API.
+   - The wide hero is "Mega Winter Sale", using Cyberpunk 2077's `library_hero.jpg` and linking to `/store?sort=discount`.
+   - Six tall tiles follow, using portrait art: Elden Ring, Baldur's Gate 3, Black Myth: Wukong, Hollow Knight: Silksong (its product page is the Nintendo EU listing), Monster Hunter Wilds and Kingdom Come II. Each links to its product page; the seed and the tests check those pages exist.
+   - Migration 003 adds the column and its check, deletes all banner rows, inserts the 7 new ones and resets the id sequence.
+4. **Tests.** Every product card in the tests is now checked for a title that starts with the name and ends with the region in capitals. There are new tests for nine exact titles and for the cover URL pattern, and the banner test checks the wide-then-tall order and that each tile's product page exists.
+
+**Migrations checked locally:** I applied 001–003 twice in a row to a scratch database built from the old schema, with no errors and 1 wide + 6 tall banners at the end. They have not been run on Neon; that's yours to do with the commands above.</result>
+<usage><subagent_tokens>254195</subagent_tokens><tool_uses>7</tool_uses><duration_ms>160226</duration_ms></usage>
+</task-notification>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd ~/Code/eneba-marketplace/backend && set -a && source ../.env.local && set +a && for m in 002_portrait_covers 003_banner_variants; do /opt/homebrew/opt/postgresql@17/bin/psql \"$DATABASE_URL_UNPOOLED\" -v ON_ERROR_STOP=1 -q -f db/migrations/$m.sql >/dev/null && echo \"$m ok\"; done; /opt/homebrew/opt/postgresql@17/bin/psql \"$DATABASE_URL_UNPOOLED\" -tAc \"select count(*) filter (where cover_url like '%600x900%'), count(*) from products; select variant, count(*) from banners group by 1;\"",
+ "timeout": 120000
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+002_portrait_covers ok
+psql:db/migrations/003_banner_variants.sql:6: NOTICE:  constraint "banners_variant_check" of relation "banners" does not exist, skipping
+003_banner_variants ok
+122|146
+tall|6
+wide|1
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+## Assistant · 2026-12-02 08:14:55
+
+The backend is ready and the migrations are on the live database: 122 portrait covers, 1 wide + 6 tall banners. The frontend isn't redeployed yet, so the live site still shows the old layout. Waiting on the frontend builder before I redeploy.
+
+## User · 2026-12-02 08:20:53
+
+<task-notification>
+<task-id>a5305d3d748fea8c7</task-id>
+<tool-use-id>toolu_01HRKERgkZbhd8ScefP9g47F</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-matasbasinskas-Jarvis-Systems/d1f4a59b-b31d-4f62-a75e-105681fa6b3a/tasks/a5305d3d748fea8c7.output</output-file>
+<status>completed</status>
+<summary>Agent "Build React frontend" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>[Likely] The UI now matches eneba.com much more closely at 390, 1440 and 1920, and nothing overflows sideways at any of the six widths. It's all in one commit, `af504f2`. Typecheck and build pass, and tests are 47/47 (3 new for how hero banners are split into wide and tall). I checked against your real backend on :8080, which now sends listing titles, portrait covers and banner variants (`5387c62`).
+
+**Changes, by your numbered points**
+1. **Hero:** edge to edge at every width, height 20vw (min 200 px, max 480 px). The first `wide` banner takes the space left after the 1:2 `tall` tiles; tiles that don't fit are hidden, so the row always ends at the screen edge. That gives about 70% wide plus 3 tiles at 1440 and 1920, and 4 tiles at 2560. There are no arrows over the hero, and titles are limited to a few lines so text isn't cut mid-word. On mobile it is one swipeable row: wide banner (86% of screen width) first, then 100 px tiles. If a response has no `variant`, the first banner is treated as wide.
+2. **Category rail:**
+   - **Logos:** the `simple-icons` package (CC0) supplies Steam, PlayStation, EA, Ubisoft, Epic, Rockstar and Battle.net. It no longer includes Xbox or Nintendo (removed at the brands' request), so those two are our own simple drawings, not the real logos.
+   - **Fit:** the arrows sit in side padding outside the items. Item width adjusts so only whole items show, so no label like "Ubisoft Co…" is ever cut. Each rail shows an arrow only when there is more to scroll that way.
+3. **Product card:** 224 px wide with a portrait 222×311 cover (cropped to fill). The platform strip with its logo sits on the bottom of the cover, and the title comes from `title`, falling back to `name`. Gift cards with no cover get a portrait gradient tile.
+4. **Product page:** content is up to 1600 px wide, the cover is a 224×314 portrait, the heading uses the listing title, the platform feature shows its logo, and the buy box is top right.
+5. **Header:** a display-only "English EU | EUR" with a small EU flag, drawn in-code rather than an emoji. It is hidden below 1240 px, and "Log in | Register" no longer wraps at 1024.
+6. **Overflow:** checked by script at 390, 768, 1024, 1440, 1920 and 2560 on home, store and product: no horizontal overflow and no page errors. The only things off-screen are the skip link and the closed filter drawer, both on purpose.
+
+Screenshots are in `/tmp/eneba-cmp/ours-new-{home,store,product}-{390,768,1024,1440,1920,2560}.png` (not committed). Pages at 1024 px and wider are full-page; 390 and 768 are one screen high.
+
+**What still differs from Eneba**
+- **Not built:** cashback badges, the wishlist heart and count, Trustpilot, reviews, the "Works on: Windows" line, video play icons on screenshots, and the gift-card suggestions in the buy box.
+- **Store on mobile:** Eneba uses horizontal list rows; ours is the 2-column grid you specified.
+- **Store cards:** Eneba's grid cards (~458 px tall) have no buttons. Ours keep "Add to cart" and "View offers", so they are about 530 px tall.
+- **Header and menu content:** the category row has different links, with a red "Deals" button where Eneba has "Giveaway". The footer has fewer columns, and there is no newsletter or social links.
+- **Home blocks:** Eneba has more of them, such as image-only gift-card tiles and the categories grid. Ours shows what the layout API returns.
+- **Product rails:** at 1440 ours show exactly 5 cards; Eneba shows a cut-off 6th card as a hint to scroll.</result>
+<usage><subagent_tokens>315010</subagent_tokens><tool_uses>35</tool_uses><duration_ms>527177</duration_ms></usage>
+</task-notification>
+
+## Assistant · 2026-12-02 08:20:58
+
+Frontend fixes are done. Deploying, then checking everything visually myself at 1920, 1440 and 390.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd ~/Code/eneba-marketplace && git status --short | head -5; git log --oneline | head -3; (cd frontend && npm run typecheck >/dev/null && npm test 2>&1 | grep \"Tests \"); (cd backend && composer test 2>&1 | tail -1); npx -y vercel@latest deploy --prod --yes 2>&1 | grep -E \"Aliased|rror\"; cd /tmp/eneba-cap && node cmp.mjs 1920 && node cmp.mjs 1440 && cd /tmp/eneba-cmp && for n in home product store; do ffmpeg -loglevel error -y -i eneba-$n-1920.png -i ours-$n-1920.png -filter_complex \"[0]scale=1200:-1[a];[1]scale=1200:-1[b];[a][b]vstack\" cmp2-$n-1920.jpg; done",
+ "timeout": 600000
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+af504f2 Frontend: match eneba.com at 390-2560 px: full-bleed wide+tall hero, simple-icons platform logos, portrait 222x311 cards, product page 1600 px + portrait cover, locale display, listing titles with name fallback
+5387c62 Backend: Eneba-style listing titles, portrait covers, wide/tall hero banners (+ migrations 002, 003)
+a1c6f0c Contract: ProductCard.title, portrait coverUrl, banner variant wide/tall
+      Tests  47 passed (47)
+OK (54 tests, 1890 assertions)
+▲ Aliased         https://eneba-intern-marketplace.vercel.app
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cmp2-home-1920.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cmp2-product-1920.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cmp2-store-1920.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+## Assistant · 2026-12-02 08:23:54
+
+Much closer now at 1920: full-width hero, portrait covers, Eneba-style titles, brand icons. Checking 1440, mobile, and the full buy flow.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-cap && node e2e.mjs https://eneba-intern-marketplace.vercel.app 2>&1 | grep -vE \"^      \"; cd /tmp/eneba-cmp && ffmpeg -loglevel error -y -i ours-home-1440.png -vf scale=1100:-1 h1440.jpg; ls ours-new-*-390.png; ffmpeg -loglevel error -y -i ours-new-home-390.png -i ours-new-store-390.png -i ours-new-product-390.png -filter_complex \"[0]scale=390:844,setsar=1[a];[1]scale=390:844,setsar=1[b];[2]scale=390:844,setsar=1[c];[a][b][c]hstack=3\" m390.jpg 2>&1 | tail -2",
+ "timeout": 240000
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+OK   home blocks render
+OK   typo search autocomplete
+OK   store filter + sort
+OK   product page offers
+OK   add to cart
+OK   checkout requires login
+OK   register
+OK   checkout → declined → success
+OK   orders list
+OK   mobile home
+errors: console Failed to load resource: the server responded with a status of 402 ()
+ours-new-home-390.png
+ours-new-product-390.png
+ours-new-store-390.png
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/h1440.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/m390.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+## Assistant · 2026-12-02 08:24:56
+
+Mobile and 1440 look right. One detail to check: the flag next to "English EU" looks like a green dot. Zooming in.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-cmp && ffmpeg -loglevel error -y -i ours-home-1920.png -vf \"crop=200:60:1080:30,scale=800:-1\" flag.png; cd ~/Code/eneba-marketplace/frontend && grep -rn \"English EU\" src | head -3"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+src/components/layout/Header.tsx:64:            English EU<span className="locale__sep" aria-hidden="true">|</span>EUR
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/flag.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+## Assistant · 2026-12-02 08:25:05
+
+That's the EU flag, fine. Last visual check: the checkout and cart pages from this test run.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-e2e && ffmpeg -loglevel error -y -i checkout.png -vf \"scale=1000:-1\" co.jpg && ls -la co.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+-rw-r--r--@ 1 matasbasinskas  wheel  46148 Dec  2 10:25 co.jpg
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-e2e/co.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+## Assistant · 2026-12-02 08:25:15
+
+The checkout page is fine; the "E2E Tester" text in search is again my test script typing there. Updating the README test counts, exporting the final log, and pushing.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd ~/Code/eneba-marketplace && sed -i '' 's/52 PHPUnit integration tests/54 PHPUnit integration tests/; s/44 Vitest tests/47 Vitest tests/' README.md && grep -n \"PHPUnit integration tests\\|Vitest tests\" README.md | cut -c1-90 && git add README.md && git commit -qm \"README: current test counts\" && git push -q && git status --short | head -3; git log --oneline origin/main | head -1"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+56:- `cd backend && composer test`: 54 PHPUnit integration tests against a real database (
+57:- `cd frontend && npm test && npm run typecheck`: 47 Vitest tests (money formatting, ca
+f3d4483 README: current test counts
+Shell cwd was reset to /Users/matasbasinskas/Jarvis Systems
+[This command modified 1 file you've previously read: ../Code/eneba-marketplace/README.md. Call Read before editing.]
+```
+</details>
+
+**Tool call · ToolSearch**
+
+```json
+{
+ "query": "select:mcp__claude_ai_Gmail__send_message,mcp__claude_ai_Gmail__delete_draft"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd ~/Code/eneba-marketplace && S=~/.claude-2/projects/-Users-matasbasinskas-Jarvis-Systems/d1f4a59b-b31d-4f62-a75e-105681fa6b3a && python3 tools/export_ai_log.py $S.jsonl $S/subagents > docs/AI_LOG.md && grep -c \"<system-reminder>\" docs/AI_LOG.md; grep -cE \"npg_[A-Za-z0-9]{6}\" docs/AI_LOG.md; git add docs/AI_LOG.md && git commit -qm \"Docs: AI log updated (visual parity round)\" && git push -q && curl -s -o /dev/null -w \"%{http_code}\\n\" https://github.com/humble-basicular/eneba-marketplace/blob/main/docs/AI_LOG.md",
+ "timeout": 120000
+}
+```
+
 
 # Sub-agent: Build React frontend
 
@@ -4910,6 +5662,695 @@ bdeef9f Frontend: sign out on 401 everywhere, sync auth across tabs, keep token 
 
 **Not checked:** I did not pay the resumed order in that run (paying worked in your earlier full-flow check). The deployed Vercel site was not re-tested after these commits.
 
+## Brief from lead agent · 2026-12-02 08:12:05
+
+The coordinator sent a message while you were working:
+New round: make the UI visually match eneba.com at 390, 1440 AND 1920 widths (Matas saw it broken on a wide screen). Contract updated in commit a1c6f0c (docs/API.md: ProductCard.title, portrait coverUrl, banner variant). Backend is adding these now; use `title` with fallback to `name` until it lands. Side-by-side comparisons (eneba on top, ours below) at /tmp/eneba-cmp/cmp-home-1920.jpg, cmp-product-1920.jpg, cmp-store-1920.jpg; raw shots /tmp/eneba-cmp/{eneba,ours}-{home,product,store}-{1440,1920}.png. Measured on eneba.com: product card 224×458 px, cover 222×311 (portrait, object-fit cover), header logo 155×48 at x=360 on 1920 (content container 1200 px), product page container ~1600 px at 1920.
+Fix (only frontend/, commit with `git add frontend`):
+1) Hero banner: full-bleed (edge to edge at every width), height ≈ 20vw clamped (~288 px at 1440, ~384 at 1920); first `wide` banner takes the remaining space (~65–70%), `tall` tiles (portrait art, ~1:2) fill the rest to the right edge, as many as fit; no carousel arrows over content (Eneba has none); text never clipped. Mobile: wide banner full width + tall tiles in a horizontally scrollable row below or hidden — check eneba-ref docs/design-ref/home-m.png.
+2) Category rail: real brand icons instead of letter circles — use the `simple-icons` npm package (CC0) for steam, playstation, xbox, nintendo(switch), ea, ubisoft, epicgames, rockstargames, battledotnet; line icons for Games/DLC/Gift Cards/Subscriptions/Game Points are fine. Items must fit inside the 1200 container with arrows outside the items (never overlapping/clipping a label like "Ubisoft Co…"); hide arrows if everything fits.
+3) Product card: portrait cover area 222×311 like Eneba (object-fit: cover), platform strip at bottom of cover, then title (2-line clamp, use `title`), region, price, buttons — overall ~224×458. Gift cards without cover: branded portrait tile.
+4) Product page: portrait cover (~224×314), H1 = title, container ~1600 px max at wide widths like Eneba; buy box top-right.
+5) Header: add Eneba's "🇪🇺 English EU | EUR" selector look between search and icons (static display or simple non-functional menu is fine).
+6) Check no element overflows horizontally and nothing looks unfinished at 390/768/1024/1440/1920/2560. Compare each against the eneba screenshots and fix remaining visible differences you can (spacing, font sizes, section band colours, "Show all" button, footer).
+Typecheck/tests/build must pass. Save screenshots of home/store/product at 390/1440/1920 to /tmp/eneba-cmp/ours-new-*.png (not committed) and report what still differs.
+
+Address this before completing your current task.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace && git log --oneline | head -5; git show a1c6f0c --stat | tail -3; git show a1c6f0c -- docs/API.md | head -80; ls /tmp/eneba-cmp/; curl -s 'localhost:8080/api/products?perPage=1' | head -c 600; echo; curl -s localhost:8080/api/blocks/banners | head -c 600"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+a1c6f0c Contract: ProductCard.title, portrait coverUrl, banner variant wide/tall
+4f10635 Docs: full AI conversation log (lead agent + sub-agents)
+1ed8cb3 Review round 2 notes: atomic login throttle (advisory lock), cart shows 10-key order cap, API doc matches behaviour
+c8c81ca Docs: README (features, scope decisions, architecture, AI usage); AI log exporter
+e8001c1 Frontend: resume the unpaid order for the same cart at checkout, show reservation countdown, handle cancelled/expired orders
+
+ docs/API.md | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+commit a1c6f0cdc683e083bab0b14dfd664b04a01f1d63
+Author: Matas Basinskas <matasbasinskas@Matass-MacBook-Air.local>
+Date:   Wed Dec 2 10:11:41 2026 +0200
+
+    Contract: ProductCard.title, portrait coverUrl, banner variant wide/tall
+
+diff --git a/docs/API.md b/docs/API.md
+index 51b1dc9..b48ccbc 100644
+--- a/docs/API.md
++++ b/docs/API.md
+@@ -9,10 +9,11 @@ Auth: `Authorization: Bearer <token>` (opaque random token, stored hashed in DB,
+ ```ts
+ type ProductCard = {
+   id: number; slug: string; name: string;
++  title: string;                   // Eneba-style listing title, e.g. "Elden Ring (PC) Steam Key GLOBAL"; shown on cards, search, product H1
+   type: { slug: string; name: string };        // game, dlc, gift-card, subscription, software, game-points
+   platform: { slug: string; name: string };    // steam, psn, xbox, nintendo, ea-app, ubisoft-connect, rockstar, battle-net, epic
+   region: { slug: string; name: string };      // global, europe, north-america, united-kingdom, ...
+-  coverUrl: string | null;
++  coverUrl: string | null;         // portrait box art (Steam library_600x900, ~2:3); null for gift cards etc.
+   fromPriceCents: number | null;   // cheapest in-stock offer, null = sold out
+   msrpCents: number | 
+… [2839 more characters truncated]
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cmp-home-1920.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cmp-product-1920.jpg"
+}
+```
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cmp-store-1920.jpg"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "curl -s localhost:8080/api/blocks/categories; echo; curl -s localhost:8080/api/home/layout; cd /Users/matasbasinskas/Code/eneba-marketplace/frontend && npm i simple-icons 2>&1 | tail -1 && node -e \"const s=require('simple-icons');for(const k of ['siSteam','siPlaystation','siXbox','siNintendoswitch','siNintendo','siEa','siUbisoft','siEpicgames','siRockstargames','siBattledotnet','siBattlenet'])console.log(k, !!s[k])\" ; grep version node_modules/simple-icons/package.json; grep license node_modules/simple-icons/package.json"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+{"items":[{"slug":"game","name":"Games","icon":"game","href":"/store?type=game","count":123},{"slug":"dlc","name":"DLC","icon":"dlc","href":"/store?type=dlc","count":4},{"slug":"gift-card","name":"Gift Cards","icon":"gift-card","href":"/store?type=gift-card","count":8},{"slug":"subscription","name":"Subscriptions","icon":"subscription","href":"/store?type=subscription","count":7},{"slug":"game-points","name":"Game Points","icon":"game-points","href":"/store?type=game-points","count":4},{"slug":"steam","name":"Steam","icon":"steam","href":"/store?platform=steam","count":76},{"slug":"psn","name":"PSN","icon":"psn","href":"/store?platform=psn","count":10},{"slug":"xbox","name":"Xbox Live","icon":"xbox","href":"/store?platform=xbox","count":18},{"slug":"nintendo","name":"Nintendo eShop","icon":"nintendo","href":"/store?platform=nintendo","count":7},{"slug":"ea-app","name":"EA App","icon":"ea-app","href":"/store?platform=ea-app","count":12},{"slug":"ubisoft-connect","name":"Ubisoft Connect","icon":"ubisoft-connect","href":"/store?platform=ubisoft-connect","count":9},{"slug":"rockstar","name":"Rockstar Games Launcher","icon":"rockstar","href":"/store?platform=rockstar","count":3},{"slug":"battle-net","name":"Battle.net","icon":"battle-net","href":"/store?platform=battle-net","count":5},{"slug":"epic","name":"Epic Games","icon":"epic","href":"/store?platform=epic","count":6}]}
+{"blocks":[{"id":"hero","type":"banner","title":"Featured","source":"/api/blocks/banners"},{"id":"categories","type":"category_tiles","title":"Categories","source":"/api/blocks/categories"},{"id":"bestsellers","type":"product_rail","title":"Bestsellers","source":"/api/blocks/bestsellers"},{"id":"deals","type":"deals","title":"Deals ending soon","source":"/api/blocks/deals"},{"id":"new-releases","type":"p
+… [417 more characters truncated]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src && grep -rn \"\\.name\\b\" --include=*.tsx . | grep -v test | grep -v \"seller.name\\|platform.name\\|region.name\\|type.name\\|g.name\\|f.name\\|s.name\\|c.name\\|user\\|e.target\" "
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+(eval):1: no matches found: --include=*.tsx
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src && grep -rn '\\.name\\b' . | grep -v test | grep -v 'seller\\.name\\|platform\\.name\\|region\\.name\\|type\\.name\\|g\\.name\\|f\\.name\\|s\\.name\\|c\\.name\\|user\\|e\\.target\\|\\.css'"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+product/ProductPage.tsx:52:        <span aria-current="page">{p.name}</span>
+product/ProductPage.tsx:60:              <h1 className="product__title">{p.name}</h1>
+product/ProductPage.tsx:76:                  <img src={src} alt={`${p.name} screenshot ${i + 1}`} loading="lazy" />
+checkout/CheckoutPage.tsx:133:            <span>{l.name} <span className="muted">· {l.sellerName} × {l.quantity}</span></span>
+components/useAddCheapest.ts:34:          name: p.name,
+components/ProductCard.tsx:38:          <Link to={url}>{p.name}</Link>
+components/ProductCard.tsx:64:            <span className="sr-only"> {p.name}</span>
+components/ProductCard.tsx:67:            View offers<span className="sr-only"> for {p.name}</span>
+components/Cover.tsx:31:        alt={product.name}
+components/Cover.tsx:38:    <div className={`cover cover--tile ${className}`} style={{ background: gradientFor(product.slug) }} role="img" aria-label={product.name}>
+components/Cover.tsx:39:      <span>{product.name}</span>
+components/layout/SearchBox.tsx:139:                <span className="search__name">{p.name}</span>
+cart/cartReducer.ts:58:        typeof l.quantity === 'number' && typeof l.name === 'string',
+cart/CartPage.tsx:42:                <Cover product={{ name: l.name, slug: l.productSlug, coverUrl: l.coverUrl }} />
+cart/CartPage.tsx:45:                <Link to={`/product/${l.productSlug}`} className="cart-line__name">{l.name}</Link>
+cart/CartPage.tsx:49:              <div className="qty" role="group" aria-label={`Quantity of ${l.name}`}>
+cart/CartPage.tsx:61:              <button className="icon-btn cart-line__remove" aria-label={`Remove ${l.name}`} onClick={() => dispatch({ type: 'remove', offerId: l.offerId })}>
+api/client.ts:56:    if ((e as Error).name === 'AbortError') throw e;
+orders/OrderPage.tsx:
+… [111 more characters truncated]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src && python3 - <<'EOF'\nimport re\ndef edit(p, pairs):\n    s=open(p).read()\n    for a,b in pairs:\n        assert a in s, (p,a[:60])\n        s=s.replace(a,b)\n    open(p,'w').write(s)\n\nedit('api/types.ts',[\n(\"  name: string;\\n  type: Named;\",\"  name: string;\\n  /** Eneba-style listing title (\\\"Elden Ring (PC) Steam Key GLOBAL\\\"). Optional until every backend sends it; read it via displayTitle(). */\\n  title?: string;\\n  type: Named;\"),\n(\"export type Banner = { id: number; title: string;\",\"/** `wide` = the big landscape hero, `tall` = portrait side tiles. Older data has no variant. */\\nexport type Banner = { id: number; variant?: 'wide' | 'tall'; title: string;\"),\n])\ns=open('api/types.ts').read()\ns+=\"\"\"\n/** Title to show for a product: the listing title when the API sends one, else the plain name. */\nexport const displayTitle = (p: { name: string; title?: string }): string => p.title || p.name;\n\"\"\"\nopen('api/types.ts','w').write(s)\n\nedit('product/ProductPage.tsx',[\n(\"import type { Offer, ProductDetail } from '../api/types';\",\"import { displayTitle, type Offer, type ProductDetail } from '../api/types';\"),\n('<span aria-current=\"page\">{p.name}</span>','<span aria-current=\"page\">{displayTitle(p)}</span>'),\n('<h1 className=\"product__title\">{p.name}</h1>','<h1 className=\"product__title\">{displayTitle(p)}</h1>'),\n(\"line: { offerId: o.id, productSlug: p.slug, name: p.name,\",\"line: { offerId: o.id, productSlug: p.slug, name: displayTitle(p),\"),\n])\nedit('components/useAddCheapest.ts',[\n(\"import type { ProductCard } from '../api/types';\",\"import { displayTitle, type ProductCard } from '../api/types';\"),\n(\"          name: p.name,\",\"          name: displayTitle(p),\"),\n])\nedit('components/ProductCard.tsx',[\n(\"import type { ProductCard as Product } from '../api/types';\",\"import { displayTitle, type ProductCard as Product } from '../api/types';\"),\n(\"  const soldOut = p.fromPriceCents === null;\",\"  const title = displayTitle(p);\\n  const soldOut = p.fromPriceCents === null;\"),\n(\"<Link to={url}>{p.name}</Link>\",\"<Link to={url} title={title}>{title}</Link>\"),\n('<span className=\"sr-only\"> {p.name}</span>','<span className=\"sr-only\"> {title}</span>'),\n('View offers<span className=\"sr-only\"> for {p.name}</span>','View offers<span className=\"sr-only\"> for {title}</span>'),\n])\nedit('components/layout/SearchBo
+… [2642 more characters truncated]
+```
+
+<details><summary>Tool result</summary>
+
+```
+(Bash completed with no output)
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src/components && cat > PlatformIcon.tsx <<'EOF'\nimport type { SVGProps } from 'react';\nimport { siBattledotnet, siEa, siEpicgames, siPlaystation, siRockstargames, siSteam, siUbisoft } from 'simple-icons';\n\n// Store/platform logos from the `simple-icons` package (CC0 licence). Named imports\n// keep the bundle small: only these few paths are included, not all 3000+ icons.\n// simple-icons no longer ships Xbox or Nintendo logos (removed at the brands' request),\n// so those two are our own simple drawings, not the real marks.\nconst PATHS: Record<string, string> = {\n  steam: siSteam.path,\n  psn: siPlaystation.path,\n  playstation: siPlaystation.path,\n  'ea-app': siEa.path,\n  ea: siEa.path,\n  'ubisoft-connect': siUbisoft.path,\n  ubisoft: siUbisoft.path,\n  epic: siEpicgames.path,\n  epicgames: siEpicgames.path,\n  rockstar: siRockstargames.path,\n  'battle-net': siBattledotnet.path,\n};\n\nexport function hasPlatformIcon(slug: string): boolean {\n  return slug in PATHS || slug === 'xbox' || slug === 'nintendo';\n}\n\ntype P = SVGProps<SVGSVGElement> & { slug: string };\n\nexport function PlatformIcon({ slug, ...p }: P) {\n  const common = { viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': true as const, ...p };\n  if (slug === 'xbox') {\n    // Own drawing: a ring with a crossed \"X\".\n    return (\n      <svg {...common} fill=\"none\" stroke=\"currentColor\" strokeWidth={2} strokeLinecap=\"round\">\n        <circle cx=\"12\" cy=\"12\" r=\"10\" />\n        <path d=\"M7 6.5c3 2 7.5 8 10 11M17 6.5c-3 2-7.5 8-10 11\" />\n      </svg>\n    );\n  }\n  if (slug === 'nintendo') {\n    // Own drawing: two joined controller halves (handheld console outline).\n    return (\n      <svg {...common} fill=\"none\" stroke=\"currentColor\" strokeWidth={1.8}>\n        <path d=\"M10 3H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h3Z\" />\n        <path d=\"M14 3h3a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-3Z\" />\n        <circle cx=\"7\" cy=\"8\" r=\"1.5\" fill=\"currentColor\" />\n        <circle cx=\"17\" cy=\"15\" r=\"1.5\" fill=\"currentColor\" />\n      </svg>\n    );\n  }\n  const d = PATHS[slug];\n  if (!d) return null;\n  return (\n    <svg {...common} fill=\"currentColor\">\n      <path d={d} />\n    </svg>\n  );\n}\nEOF\npython3 - <<'EOF'\np='Icons.tsx'\ns=open(p).read()\na=s.index('/**\\n * Picks an icon for a category tile')\ns=s[:a]+'''/**\n * Picks an icon for a category tile from the API's 
+… [976 more characters truncated]
+```
+
+<details><summary>Tool result</summary>
+
+```
+import { hasPlatformIcon, PlatformIcon } from './PlatformIcon';
+// Small inline line icons (own drawings, stroke = currentColor so CSS sets the colour).
+// Inline SVG avoids an icon font or extra HTTP requests and keeps them themeable.
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src/components && python3 - <<'EOF'\np='Icons.tsx'\ns=open(p).read()\ns=s.replace(\"import { hasPlatformIcon, PlatformIcon } from './PlatformIcon';\\n\",\"\",1)\ns=s.replace(\"import type { SVGProps } from 'react';\",\"import type { SVGProps } from 'react';\\nimport { hasPlatformIcon, PlatformIcon } from './PlatformIcon';\",1)\nopen(p,'w').write(s)\nEOF\ncat > Rail.tsx <<'EOF'\nimport { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';\nimport { ChevronLeft, ChevronRight } from './Icons';\n\n/**\n * Horizontal scroller used by product, category and screenshot rails. Native\n * overflow scroll (works with touch and trackpads) plus arrow buttons that scroll\n * one \"page\". An arrow is only shown when there is something to scroll to in that\n * direction, so a rail whose items all fit has no arrows at all.\n */\nexport function Rail({ children, label, className = '' }: { children: ReactNode; label: string; className?: string }) {\n  const ref = useRef<HTMLDivElement>(null);\n  const [canLeft, setCanLeft] = useState(false);\n  const [canRight, setCanRight] = useState(false);\n\n  const update = useCallback(() => {\n    const el = ref.current;\n    if (!el) return;\n    setCanLeft(el.scrollLeft > 1);\n    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);\n  }, []);\n\n  // Re-check when the rail is resized (window width) or its content changes.\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    update();\n    const ro = new ResizeObserver(update);\n    ro.observe(el);\n    for (const child of Array.from(el.children)) ro.observe(child);\n    return () => ro.disconnect();\n  }, [update, children]);\n\n  const scroll = (dir: 1 | -1) => {\n    const el = ref.current;\n    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: 'smooth' });\n  };\n\n  return (\n    <div className={`rail ${className}`}>\n      {canLeft && (\n        <button className=\"rail__arrow rail__arrow--left\" aria-label={`Scroll ${label} left`} onClick={() => scroll(-1)}>\n          <ChevronLeft />\n        </button>\n      )}\n      <div className=\"rail__track\" ref={ref} role=\"region\" aria-label={label} tabIndex={0} onScroll={update}>\n        {children}\n      </div>\n      {canRight && (\n        <button className=\"rail__arrow rail__arrow--right\" aria-label={`Scroll ${label} right`} onClick={() => scroll(1)}>\n          <ChevronRight />\
+… [2603 more characters truncated]
+```
+
+<details><summary>Tool result</summary>
+
+```
+(Bash completed with no output)
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src && python3 - <<'EOF'\ndef edit(p, pairs):\n    s=open(p).read()\n    for a,b in pairs:\n        assert a in s, (p,a[:60]); s=s.replace(a,b)\n    open(p,'w').write(s)\nedit('components/Rail.tsx',[(\"    if (!el) return;\\n    update();\\n\",\"    if (!el) return;\\n    update();\\n    if (typeof ResizeObserver === 'undefined') return; // old browsers / test DOM\\n\")])\nedit('components/layout/Header.tsx',[\n(\"\"\"          <div className=\"header__actions\">\"\"\",\"\"\"          {/* Display only: the shop has one language and currency (Eneba shows a picker here). */}\n          <span className=\"locale\" title=\"Only English and EUR are available\">\n            <EuFlag />\n            English EU<span className=\"locale__sep\" aria-hidden=\"true\">|</span>EUR\n          </span>\n          <div className=\"header__actions\">\"\"\"),\n])\ns=open('components/layout/Header.tsx').read()\ns+='''\n/** Own tiny EU flag (blue field, ring of yellow dots), so we don't depend on emoji fonts. */\nfunction EuFlag() {\n  const stars = Array.from({ length: 12 }, (_, i) => {\n    const a = (i / 12) * Math.PI * 2;\n    return <circle key={i} cx={12 + Math.cos(a) * 5} cy={8 + Math.sin(a) * 5} r={0.9} fill=\"#FFDD00\" />;\n  });\n  return (\n    <svg className=\"locale__flag\" viewBox=\"0 0 24 16\" width=\"18\" height=\"12\" aria-hidden=\"true\">\n      <rect width=\"24\" height=\"16\" rx=\"1\" fill=\"#003399\" />\n      {stars}\n    </svg>\n  );\n}\n'''\nopen('components/layout/Header.tsx','w').write(s)\nEOF\ncd .. && npx tsc --noEmit | head -3"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+(Bash completed with no output)
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src && python3 - <<'EOF'\ndef edit(p, pairs):\n    s=open(p).read()\n    for a,b in pairs:\n        assert a in s, (p,a[:70]); s=s.replace(a,b)\n    open(p,'w').write(s)\n\nedit('styles/components.css',[\n(\"\"\".cover--tile { display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center; }\n.cover--tile span { font-weight: 800; font-size: 18px; line-height: 1.15; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }\"\"\",\n\"\"\".cover--tile {\n  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;\n  padding: 16px; text-align: center; overflow: hidden;\n}\n.cover__brand { font-size: 28px; line-height: 1; color: rgba(255, 255, 255, 0.85); }\n.cover__name { font-weight: 800; font-size: 18px; line-height: 1.15; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); overflow-wrap: anywhere; }\"\"\"),\n(\"\"\".pcard__media { position: relative; display: block; height: 202px; background: #12052f; }\n.pcard__cover { height: 180px; width: 100%; }\n.pcard__platform {\n  position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: #0d0420;\n  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;\n}\"\"\",\n\"\"\"/* Portrait cover like Eneba (222×311 inside a 224 px card); the platform strip sits on its bottom edge. */\n.pcard__media { position: relative; display: block; aspect-ratio: 222 / 311; background: #12052f; overflow: hidden; }\n.pcard__cover { position: absolute; inset: 0; width: 100%; height: 100%; }\n.pcard__cover.cover--tile { padding-bottom: 38px; }\n.pcard__platform {\n  position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: rgba(13, 4, 32, 0.92);\n  display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 600;\n  white-space: nowrap; overflow: hidden; padding: 0 6px;\n}\n.pcard__platform svg { width: 12px; height: 12px; flex: none; }\"\"\"),\n(\"\"\".pcard__body { display: flex; flex-direction: column; padding: 16px 15px; flex: 1; }\"\"\",\"\"\".pcard__body { display: flex; flex-direction: column; padding: 12px 15px 16px; flex: 1; }\"\"\"),\n(\"\"\".pcard--skeleton { height: 420px; }\"\"\",\"\"\".pcard--skeleton .pcard__body { min-height: 230px; }\"\"\"),\n(\"\"\".rail__arrow {\n  position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 36px; height: 56px;\
+… [6799 more characters truncated]
+```
+
+<details><summary>Tool result</summary>
+
+```
+(Bash completed with no output)
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend && python3 - <<'EOF'\ndef edit(p, pairs):\n    s=open(p).read()\n    for a,b in pairs:\n        assert a in s, (p,a[:70]); s=s.replace(a,b)\n    open(p,'w').write(s)\nedit('src/components/ProductCard.tsx',[\n(\"import { InfoIcon } from './Icons';\",\"import { InfoIcon } from './Icons';\\nimport { PlatformIcon } from './PlatformIcon';\"),\n('<div className=\"pcard__platform\">{p.platform.name}</div>','<div className=\"pcard__platform\">\\n          <PlatformIcon slug={p.platform.slug} />\\n          {p.platform.name}\\n        </div>'),\n(\"\"\"      <div className=\"skeleton pcard__cover\" />\"\"\",\"\"\"      <div className=\"pcard__media\">\n        <div className=\"skeleton pcard__cover\" />\n      </div>\"\"\"),\n])\nedit('mock/data.ts',[\n(\"    coverUrl: appId ? steam(appId) : null,\",\"    title: `${name} ${REGIONS[region]!.name.toUpperCase()}`,\\n    coverUrl: appId ? steam(appId, 'library_600x900.jpg') : null,\"),\n])\ns=open('mock/data.ts').read()\nimport re\ns=s.replace(\"{ id: 1, title:\",\"{ id: 1, variant: 'wide' as const, title:\")\nfor i in range(2,6):\n    s=s.replace(\"{ id: %d, title:\"%i,\"{ id: %d, variant: 'tall' as const, title:\"%i)\n# tall banners use portrait art\ns=re.sub(r\"(variant: 'tall' as const, .*?imageUrl: steam\\((\\d+), )'library_hero.jpg'\\)\", lambda m: m.group(1)+\"'library_600x900.jpg')\", s)\nopen('mock/data.ts','w').write(s)\nEOF\ngrep -n \"variant\" mock/data.ts | head; grep -n \"toCard = \" -A3 mock/server.ts"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+129:  { id: 1, variant: 'wide' as const, title: 'Elden Ring Nightreign', subtitle: 'Co-op roguelike in the Lands Between', imageUrl: steam(2622380, 'library_hero.jpg'), ctaLabel: 'Buy now', ctaHref: '/product/elden-ring-nightreign-pc-steam-key' },
+130:  { id: 2, variant: 'tall' as const, title: 'Up to -90% on RPGs', subtitle: 'Keys from trusted sellers', imageUrl: steam(1086940, 'library_600x900.jpg'), ctaLabel: 'Shop RPGs', ctaHref: '/store?genre=rpg' },
+131:  { id: 3, variant: 'tall' as const, title: 'Monster Hunter Wilds', subtitle: 'Hunt together, pay less', imageUrl: steam(2246340, 'library_600x900.jpg'), ctaLabel: 'See offers', ctaHref: '/product/monster-hunter-wilds-pc-steam-key' },
+132:  { id: 4, variant: 'tall' as const, title: 'Gift cards', subtitle: 'Steam, PSN, Xbox and more', imageUrl: steam(1091500, 'library_600x900.jpg'), ctaLabel: 'Browse', ctaHref: '/store?type=gift-card' },
+133:  { id: 5, variant: 'tall' as const, title: 'Black Myth: Wukong', subtitle: 'Action RPG of the year', imageUrl: steam(2358720, 'library_600x900.jpg'), ctaLabel: 'Buy now', ctaHref: '/product/black-myth-wukong-pc-steam-key' },
+26:const toCard = (p: MockProduct): ProductCard => ({
+27-  id: p.id, slug: p.slug, name: p.name, type: p.type, platform: p.platform, region: p.region, coverUrl: p.coverUrl,
+28-  fromPriceCents: p.fromPriceCents, msrpCents: p.msrpCents, discountPercent: p.discountPercent, offersCount: p.offersCount,
+29-});
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend && sed -i '' 's/  id: p.id, slug: p.slug, name: p.name, type: p.type,/  id: p.id, slug: p.slug, name: p.name, title: p.title, type: p.type,/' mock/server.ts && python3 - <<'EOF'\np='mock/data.ts'\ns=open(p).read()\ns=s.replace(\"ctaHref: '/product/black-myth-wukong-pc-steam-key' },\",\"ctaHref: '/product/black-myth-wukong-pc-steam-key' },\\n  { id: 6, variant: 'tall' as const, title: 'Red Dead Redemption 2', subtitle: 'Outlaws for life', imageUrl: steam(1174180, 'library_600x900.jpg'), ctaLabel: 'Buy now', ctaHref: '/product/red-dead-redemption-2-pc-rockstar-key' },\")\nopen(p,'w').write(s)\nEOF\nnpx tsc --noEmit | head; npm test 2>&1 | grep -E \"Tests |FAIL\"; npm run build 2>&1 | grep -E \"js |error\""
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+Tests  44 passed (44)
+dist/assets/index-DBhCSeQ3.js                           280.42 kB │ gzip: 89.89 kB
+```
+</details>
+
+**Tool call · Write**
+
+```json
+{
+ "file_path": "/tmp/eneba-cap/shoot2.mjs",
+ "content": "import puppeteer from 'puppeteer-core';\nconst base = process.env.BASE || 'http://localhost:5198';\nconst out = process.env.OUT || '/tmp/eneba-cmp';\nconst widths = (process.env.W || '390,768,1024,1440,1920,2560').split(',').map(Number);\nconst pages = [['home', '/'], ['store', '/store'], ['product', process.env.PRODUCT || '/product/elden-ring-steam-global']];\nconst save = (process.env.SAVE || '390,1440,1920').split(',').map(Number);\nconst browser = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });\nfor (const w of widths) {\n  const page = await browser.newPage();\n  await page.setViewport({ width: w, height: w < 800 ? 844 : 1000 });\n  const errs = [];\n  page.on('pageerror', e => errs.push(e.message));\n  for (const [name, path] of pages) {\n    await page.goto(base + path, { waitUntil: 'networkidle0' });\n    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 100)); } window.scrollTo(0, 0); });\n    await new Promise(r => setTimeout(r, 800));\n    const info = await page.evaluate(() => {\n      const W = document.documentElement.clientWidth;\n      const clipped = [...document.querySelectorAll('body *')].filter(e => {\n        let p = e.parentElement; while (p) { if (getComputedStyle(p).overflowX !== 'visible') return false; p = p.parentElement; }\n        const r = e.getBoundingClientRect(); return r.width && (r.right > W + 1 || r.left < -1);\n      }).slice(0, 4).map(e => e.tagName + '.' + e.className);\n      return { sw: document.documentElement.scrollWidth, W, clipped };\n    });\n    console.log(w, name, info.sw > info.W ? `OVERFLOW sw=${info.sw}` : 'ok', info.clipped.join(' '), errs.join(';'));\n    if (save.includes(w)) await page.screenshot({ path: `${out}/ours-new-${name}-${w}.png`, fullPage: w >= 1000 ? true : false });\n  }\n  await page.close();\n}\nawait browser.close();\n"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /tmp/eneba-cap/shoot2.mjs (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend && (npx vite --port 5198 --strictPort > /tmp/eneba-vite-real.log 2>&1 &); sleep 4; cd /tmp/eneba-cap && node shoot2.mjs 2>&1"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+390 home ok A.skip-link 
+390 store ok A.skip-link ASIDE.store__sidebar 
+390 product ok A.skip-link 
+768 home ok A.skip-link 
+768 store ok A.skip-link ASIDE.store__sidebar 
+768 product ok A.skip-link 
+1024 home ok A.skip-link 
+1024 store ok A.skip-link 
+1024 product ok A.skip-link 
+1440 home ok A.skip-link 
+1440 store ok A.skip-link 
+1440 product ok A.skip-link 
+1920 home ok A.skip-link 
+1920 store ok A.skip-link 
+1920 product ok A.skip-link 
+2560 home ok A.skip-link 
+2560 store ok A.skip-link 
+2560 product ok A.skip-link
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-cmp && magick ours-new-home-1920.png -crop 1920x1300+0+0 +repage -resize 1200x t-home.png && magick ours-new-home-1440.png -crop 1440x1300+0+0 +repage -resize 1100x t-home1440.png"
+}
+```
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/t-home.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+(Bash completed with no output)
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/t-home1440.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-cmp && magick ours-new-home-1920.png -crop 200x40+1100+28 +repage -resize 400% flag.png"
+}
+```
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/flag.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+(Bash completed with no output)
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src && python3 - <<'EOF'\ndef edit(p, pairs):\n    s=open(p).read()\n    for a,b in pairs:\n        assert a in s, (p,a[:70]); s=s.replace(a,b)\n    open(p,'w').write(s)\nedit('styles/layout.css',[(\".locale { display: inline-flex; align-items: center; gap: 8px;\",\".locale { display: inline-flex; align-items: center; gap: 0;\"),\n(\".locale__flag { border-radius: 2px; }\",\".locale__flag { border-radius: 2px; margin-right: 8px; }\")])\nedit('styles/components.css',[\n(\"\"\".rail--cats .rail__track { gap: 4px; }\n.rail--cats .rail__track > * { flex: 0 0 104px; }\"\"\",\"\"\".rail--cats .rail__track { gap: 0; scroll-snap-type: x mandatory; container-type: inline-size; }\n/* Fit a whole number of ~104 px items in the visible width, so the last one is never cut\n   in half (\"Ubisoft Co…\"). round() is modern CSS; older browsers keep the plain 104 px. */\n.rail--cats .rail__track > * { flex: 0 0 104px; }\n@supports (width: calc(100cqw / round(down, 10.5, 1))) {\n  .rail--cats .rail__track > * { flex-basis: calc(100cqw / max(1, round(down, 100cqw / 104px, 1))); }\n}\"\"\"),\n])\nedit('components/Rail.tsx',[(\"el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: 'smooth' });\",\"el.scrollBy({ left: dir * el.clientWidth, behavior: 'smooth' }); // one full page; scroll-snap aligns it\")])\nEOF\ncd /tmp/eneba-cap && W=1440,1920,390 SAVE=1440,1920,390 node shoot2.mjs 2>&1 | grep -v \"ok A.skip-link $\"; cd /tmp/eneba-cmp && magick ours-new-home-1440.png -crop 1440x200+0+430 +repage cats.png"
+}
+```
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/cats.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+390 store ok A.skip-link ASIDE.store__sidebar
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-cmp && magick ours-new-product-1920.png -crop 1920x1300+0+0 +repage -resize 1200x t-prod.png && magick ours-new-store-1920.png -crop 1920x1300+0+0 +repage -resize 1200x t-store.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+(Bash completed with no output)
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/t-prod.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/t-store.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src && python3 - <<'EOF'\np='product/ProductPage.tsx'\ns=open(p).read()\ns=s.replace(\"\"\"        <MonitorIcon className=\"features__icon\" />\"\"\",\"\"\"        {hasPlatformIcon(p.platform.slug) ? (\n          <PlatformIcon slug={p.platform.slug} className=\"features__icon\" />\n        ) : (\n          <MonitorIcon className=\"features__icon\" />\n        )}\"\"\")\ns=s.replace(\"import { ProductCard } from '../components/ProductCard';\",\"import { hasPlatformIcon, PlatformIcon } from '../components/PlatformIcon';\\nimport { ProductCard } from '../components/ProductCard';\")\nopen(p,'w').write(s)\nEOF\ncd /tmp/eneba-cmp && magick ours-new-home-390.png ours-new-store-390.png ours-new-product-390.png +append m.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+(Bash completed with no output)
+```
+</details>
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/m.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend/src && python3 - <<'EOF'\np='styles/pages.css'\ns=open(p).read()\ns=s.replace(\"  .rail__arrow { display: none; } /* touch screens swipe instead */\",\"\"\"  .rail__arrow { display: none; } /* touch screens swipe instead */\n  .rail--cats { padding: 0; }\n  .rail--cats .rail__track > * { flex-basis: 88px; }\n  @supports (width: calc(100cqw / round(down, 10.5, 1))) {\n    .rail--cats .rail__track > * { flex-basis: calc(100cqw / max(1, round(down, 100cqw / 84px, 1))); }\n  }\"\"\")\nopen(p,'w').write(s)\nEOF\ncd /tmp/eneba-cap && W=390,768,1024,2560 SAVE=390,768,1024,2560 node shoot2.mjs 2>&1 | grep -v \"ok A.skip-link $\"; cd /tmp/eneba-cmp && magick ours-new-home-1024.png -crop 1024x900+0+0 +repage a.png && magick ours-new-home-2560.png -crop 2560x1100+0+0 +repage -resize 1024x b.png && magick ours-new-home-768.png -crop 768x900+0+0 +repage c.png && magick ours-new-home-390.png -crop 390x900+0+0 +repage d.png && magick a.png c.png d.png +append -resize 1500x acd.png"
+}
+```
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/acd.png"
+}
+```
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/b.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+390 store ok A.skip-link ASIDE.store__sidebar 
+768 store ok A.skip-link ASIDE.store__sidebar
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/frontend && sed -i '' 's#^.header__auth-text a:hover { text-decoration: underline; }#.header__auth-text { white-space: nowrap; }\\n.header__auth-text a:hover { text-decoration: underline; }#' src/styles/layout.css && cat > src/home/blocks/BannerBlock.test.ts <<'EOF'\nimport { describe, expect, it } from 'vitest';\nimport type { Banner } from '../../api/types';\nimport { splitBanners } from './BannerBlock';\n\nconst b = (id: number, variant?: 'wide' | 'tall'): Banner => ({ id, variant, title: `B${id}`, subtitle: '', imageUrl: '', ctaLabel: 'Go', ctaHref: '/' });\n\ndescribe('splitBanners', () => {\n  it('uses the first wide banner as the hero, the rest as tall tiles', () => {\n    const { wide, tall } = splitBanners([b(1, 'tall'), b(2, 'wide'), b(3, 'tall')]);\n    expect(wide?.id).toBe(2);\n    expect(tall.map((x) => x.id)).toEqual([1, 3]);\n  });\n  it('falls back to the first banner when the API sends no variants', () => {\n    const { wide, tall } = splitBanners([b(1), b(2)]);\n    expect(wide?.id).toBe(1);\n    expect(tall.map((x) => x.id)).toEqual([2]);\n  });\n  it('has no hero when variants exist but none is wide', () => {\n    expect(splitBanners([b(1, 'tall')]).wide).toBeUndefined();\n  });\n});\nEOF\nnpm run typecheck 2>&1 | tail -1 && npm test 2>&1 | grep -E \"Tests |FAIL\" && npm run build 2>&1 | grep -E \"js |error|built\""
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+Tests  47 passed (47)
+dist/assets/index-B8yfBxTG.js                           280.49 kB │ gzip: 89.90 kB
+✓ built in 547ms
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /tmp/eneba-cap && node shoot2.mjs 2>&1 | grep -v \"ok A.skip-link $\"; BASE=http://localhost:5198 node -e \"\nconst p=require('/tmp/eneba-cap/node_modules/puppeteer-core');(async()=>{const b=await p.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new'});const pg=await b.newPage();await pg.setViewport({width:1440,height:1100});await pg.goto('http://localhost:5198/store?type=gift-card',{waitUntil:'networkidle0'});await new Promise(r=>setTimeout(r,800));await pg.screenshot({path:'/tmp/eneba-cmp/gift.png'});await b.close()})()\"; magick /tmp/eneba-cmp/gift.png -crop 1100x800+340+200 +repage -resize 800x /tmp/eneba-cmp/gift-s.png"
+}
+```
+
+**Tool call · Read**
+
+```json
+{
+ "file_path": "/tmp/eneba-cmp/gift-s.png"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+390 store ok A.skip-link ASIDE.store__sidebar 
+768 store ok A.skip-link ASIDE.store__sidebar
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "pkill -f \"vite --port 5198\"; cd /Users/matasbasinskas/Code/eneba-marketplace && git status --short frontend | head -30 && git add frontend && git commit -q -m \"Frontend: match eneba.com at 390-2560 px: full-bleed wide+tall hero, simple-icons platform logos, portrait 222x311 cards, product page 1600 px + portrait cover, locale display, listing titles with name fallback\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git log --oneline | head -2; ls /tmp/eneba-cmp/ours-new-*"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+M frontend/mock/data.ts
+ M frontend/mock/server.ts
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/api/types.ts
+ M frontend/src/checkout/CheckoutPage.tsx
+ M frontend/src/components/Cover.tsx
+ M frontend/src/components/Icons.tsx
+ M frontend/src/components/ProductCard.tsx
+ M frontend/src/components/Rail.tsx
+ M frontend/src/components/layout/Header.tsx
+ M frontend/src/components/layout/SearchBox.tsx
+ M frontend/src/components/useAddCheapest.ts
+ M frontend/src/home/blocks/BannerBlock.tsx
+ M frontend/src/orders/OrderPage.tsx
+ M frontend/src/product/ProductPage.tsx
+ M frontend/src/styles/components.css
+ M frontend/src/styles/global.css
+ M frontend/src/styles/layout.css
+ M frontend/src/styles/pages.css
+?? frontend/src/components/PlatformIcon.tsx
+?? frontend/src/home/blocks/BannerBlock.test.ts
+af504f2 Frontend: match eneba.com at 390-2560 px: full-bleed wide+tall hero, simple-icons platform logos, portrait 222x311 cards, product page 1600 px + portrait cover, locale display, listing titles with name fallback
+5387c62 Backend: Eneba-style listing titles, portrait covers, wide/tall hero banners (+ migrations 002, 003)
+/tmp/eneba-cmp/ours-new-home-1024.png
+/tmp/eneba-cmp/ours-new-home-1440.png
+/tmp/eneba-cmp/ours-new-home-1920.png
+/tmp/eneba-cmp/ours-new-home-2560.png
+/tmp/eneba-cmp/ours-new-home-390.png
+/tmp/eneba-cmp/ours-new-home-768.png
+/tmp/eneba-cmp/ours-new-product-1024.png
+/tmp/eneba-cmp/ours-new-product-1440.png
+/tmp/eneba-cmp/ours-new-product-1920.png
+/tmp/eneba-cmp/ours-new-product-2560.png
+/tmp/eneba-cmp/ours-new-product-390.png
+/tmp/eneba-cmp/ours-new-product-768.png
+/tmp/eneba-cmp/ours-new-store-1024.png
+/tmp/eneba-cmp/ours-new-store-1440.png
+/tmp/eneba-cmp/ours-new-store-1920.png
+/tmp/eneba-cmp/ours-new-store-2560.png
+/tmp/eneba-cmp/ours-new-st
+… [49 more characters truncated]
+```
+</details>
+
+## Assistant · 2026-12-02 08:20:52
+
+[Likely] The UI now matches eneba.com much more closely at 390, 1440 and 1920, and nothing overflows sideways at any of the six widths. It's all in one commit, `af504f2`. Typecheck and build pass, and tests are 47/47 (3 new for how hero banners are split into wide and tall). I checked against your real backend on :8080, which now sends listing titles, portrait covers and banner variants (`5387c62`).
+
+**Changes, by your numbered points**
+1. **Hero:** edge to edge at every width, height 20vw (min 200 px, max 480 px). The first `wide` banner takes the space left after the 1:2 `tall` tiles; tiles that don't fit are hidden, so the row always ends at the screen edge. That gives about 70% wide plus 3 tiles at 1440 and 1920, and 4 tiles at 2560. There are no arrows over the hero, and titles are limited to a few lines so text isn't cut mid-word. On mobile it is one swipeable row: wide banner (86% of screen width) first, then 100 px tiles. If a response has no `variant`, the first banner is treated as wide.
+2. **Category rail:**
+   - **Logos:** the `simple-icons` package (CC0) supplies Steam, PlayStation, EA, Ubisoft, Epic, Rockstar and Battle.net. It no longer includes Xbox or Nintendo (removed at the brands' request), so those two are our own simple drawings, not the real logos.
+   - **Fit:** the arrows sit in side padding outside the items. Item width adjusts so only whole items show, so no label like "Ubisoft Co…" is ever cut. Each rail shows an arrow only when there is more to scroll that way.
+3. **Product card:** 224 px wide with a portrait 222×311 cover (cropped to fill). The platform strip with its logo sits on the bottom of the cover, and the title comes from `title`, falling back to `name`. Gift cards with no cover get a portrait gradient tile.
+4. **Product page:** content is up to 1600 px wide, the cover is a 224×314 portrait, the heading uses the listing title, the platform feature shows its logo, and the buy box is top right.
+5. **Header:** a display-only "English EU | EUR" with a small EU flag, drawn in-code rather than an emoji. It is hidden below 1240 px, and "Log in | Register" no longer wraps at 1024.
+6. **Overflow:** checked by script at 390, 768, 1024, 1440, 1920 and 2560 on home, store and product: no horizontal overflow and no page errors. The only things off-screen are the skip link and the closed filter drawer, both on purpose.
+
+Screenshots are in `/tmp/eneba-cmp/ours-new-{home,store,product}-{390,768,1024,1440,1920,2560}.png` (not committed). Pages at 1024 px and wider are full-page; 390 and 768 are one screen high.
+
+**What still differs from Eneba**
+- **Not built:** cashback badges, the wishlist heart and count, Trustpilot, reviews, the "Works on: Windows" line, video play icons on screenshots, and the gift-card suggestions in the buy box.
+- **Store on mobile:** Eneba uses horizontal list rows; ours is the 2-column grid you specified.
+- **Store cards:** Eneba's grid cards (~458 px tall) have no buttons. Ours keep "Add to cart" and "View offers", so they are about 530 px tall.
+- **Header and menu content:** the category row has different links, with a red "Deals" button where Eneba has "Giveaway". The footer has fewer columns, and there is no newsletter or social links.
+- **Home blocks:** Eneba has more of them, such as image-only gift-card tiles and the categories grid. Ours shows what the layout API returns.
+- **Product rails:** at 1440 ours show exactly 5 cards; Eneba shows a cut-off 6th card as a hint to scroll.
+
 
 # Sub-agent: Build PHP backend
 
@@ -6731,6 +8172,259 @@ bc11c16 Deploy: Vercel config (vercel-php + static frontend, fra1); use Neon dir
 `php -l` passes on every PHP file.
 
 **Not verified:** none of this has been run on production yet, including the migration above.
+
+## Brief from lead agent · 2026-12-02 08:11:54
+
+The coordinator sent a message while you were working:
+New round: visual parity with eneba.com. Contract updated in commit a1c6f0c (docs/API.md) — read the diff. Backend changes (only backend/; commit with `git add backend`):
+1) ProductCard gets `title`: Eneba listing style. Games/DLC: "<name> (<device>) <Store> Key <REGIONS>" e.g. "Elden Ring (PC) Steam Key GLOBAL", "Helldivers 2 (PS5) PSN Key EUROPE", "Forza Horizon 5 (PC/Xbox Series X|S) Xbox Live Key GLOBAL", "Mario Kart 8 Deluxe (Nintendo Switch) eShop Key EUROPE", EA App → "(PC) EA App Key", Ubisoft → "(PC) Ubisoft Connect Key", Rockstar → "(PC) Rockstar Key", Battle.net → "(PC) Battle.net Key", Epic → "(PC) Epic Games Key"; DLC same pattern with "(DLC)" after the name like Eneba ("Elden Ring: Shadow of the Erdtree (DLC) (PC) Steam Key GLOBAL"). Gift cards/subscriptions/game points: "<name> <REGION>" (e.g. "Steam Wallet Gift Card 20 EUR EUROPE"). Region uppercase. Compute it in one place (CatalogService card mapper), used everywhere ProductCard appears. Search must also match on title words? Keep search on name (fine).
+2) coverUrl = portrait box art: https://cdn.cloudflare.steamstatic.com/steam/apps/<appid>/library_600x900.jpg (verify 200 for each appid; also try library_600x900_2x.jpg; fallback keep header.jpg). Update seed data AND write an idempotent data migration (backend/db/migrations/002_portrait_covers.sql generated from the verified list: UPDATE products SET cover_url=... WHERE slug=...) so production Neon can be updated without wiping orders/users.
+3) Banners: add column `variant` ('wide'|'tall', migration 003 with ALTER TABLE ... ADD COLUMN IF NOT EXISTS + data). Seed: 1 wide hero (Steam library_hero.jpg of a big game, verify 200; title like "Mega Winter Sale", subtitle, CTA to /store?sort=discount) + 6 tall tiles using library_600x900 of popular games, short punchy titles + CTAs to product pages. Migration must replace production banner rows (DELETE + INSERT is fine, banners have no FKs).
+4) Update tests for title + banner variant; composer test green.
+Report the exact production commands to apply migrations (I run them). Keep it short.
+
+Address this before completing your current task.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace && git log --oneline | head -5 && git show a1c6f0c -- docs/API.md | head -80"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+a1c6f0c Contract: ProductCard.title, portrait coverUrl, banner variant wide/tall
+4f10635 Docs: full AI conversation log (lead agent + sub-agents)
+1ed8cb3 Review round 2 notes: atomic login throttle (advisory lock), cart shows 10-key order cap, API doc matches behaviour
+c8c81ca Docs: README (features, scope decisions, architecture, AI usage); AI log exporter
+e8001c1 Frontend: resume the unpaid order for the same cart at checkout, show reservation countdown, handle cancelled/expired orders
+commit a1c6f0cdc683e083bab0b14dfd664b04a01f1d63
+Author: Matas Basinskas <matasbasinskas@Matass-MacBook-Air.local>
+Date:   Wed Dec 2 10:11:41 2026 +0200
+
+    Contract: ProductCard.title, portrait coverUrl, banner variant wide/tall
+
+diff --git a/docs/API.md b/docs/API.md
+index 51b1dc9..b48ccbc 100644
+--- a/docs/API.md
++++ b/docs/API.md
+@@ -9,10 +9,11 @@ Auth: `Authorization: Bearer <token>` (opaque random token, stored hashed in DB,
+ ```ts
+ type ProductCard = {
+   id: number; slug: string; name: string;
++  title: string;                   // Eneba-style listing title, e.g. "Elden Ring (PC) Steam Key GLOBAL"; shown on cards, search, product H1
+   type: { slug: string; name: string };        // game, dlc, gift-card, subscription, software, game-points
+   platform: { slug: string; name: string };    // steam, psn, xbox, nintendo, ea-app, ubisoft-connect, rockstar, battle-net, epic
+   region: { slug: string; name: string };      // global, europe, north-america, united-kingdom, ...
+-  coverUrl: string | null;
++  coverUrl: string | null;         // portrait box art (Steam library_600x900, ~2:3); null for gift cards etc.
+   fromPriceCents: number | null;   // cheapest in-stock offer, null = sold out
+   msrpCents: number | null;        // list price, used for "-49%" display
+   discountPercent: n
+… [1256 more characters truncated]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace && git status --short backend; git log --oneline -3 -- backend; cd backend && php -r '$g=require \"db/data/games.php\"; $e=require \"db/data/extras.php\"; foreach($g as $r) echo $r[0],\"\\n\"; foreach($e[\"products\"] as $r) if($r[0]) echo $r[0],\"\\n\";' > /tmp/appids.txt; wc -l < /tmp/appids.txt; for id in $(cat /tmp/appids.txt); do a=$(curl -s -o /dev/null -w \"%{http_code}\" -I https://cdn.cloudflare.steamstatic.com/steam/apps/$id/library_600x900.jpg); b=$(curl -s -o /dev/null -w \"%{http_code}\" -I https://cdn.cloudflare.steamstatic.com/steam/apps/$id/library_600x900_2x.jpg); echo \"$id $a $b\"; done > /tmp/portrait.txt; awk '{print $2,$3}' /tmp/portrait.txt | sort | uniq -c; awk '$2!=200' /tmp/portrait.txt",
+ "timeout": 300000
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+1ed8cb3 Review round 2 notes: atomic login throttle (advisory lock), cart shows 10-key order cap, API doc matches behaviour
+25af6a9 Backend: throttle failed logins per email (10 per 15 min -> 429)
+5840e9a Backend: clamp page to 1..10000 so huge values do not 500
+     121
+ 116 200 200
+   5 404 404
+2933620 404 404
+2778580 404 404
+2138330 404 404
+378649 404 404
+1118010 404 404
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace && git show --stat 1ed8cb3 | head; grep -n \"header.jpg\\|insert('banners'\" -A2 backend/src/Seeder.php | head -20"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+commit 1ed8cb34c9823dbdee5192280c91369b9dd26084
+Author: Matas Basinskas <matasbasinskas@Matass-MacBook-Air.local>
+Date:   Wed Dec 2 09:56:58 2026 +0200
+
+    Review round 2 notes: atomic login throttle (advisory lock), cart shows 10-key order cap, API doc matches behaviour
+
+ backend/src/Services/AuthService.php | 53 ++++++++++++++++++++++--------------
+ docs/API.md                          |  7 +++--
+ frontend/src/cart/CartPage.tsx       |  9 +++++-
+ 3 files changed, 45 insertions(+), 24 deletions(-)
+162:                $appId ? self::STEAM . $appId . '/header.jpg' : null,
+163-                json_encode($screens, JSON_UNESCAPED_SLASHES),
+164-                $msrp, $pop, $rating, $ratingsCount,
+--
+245:        $this->insert('banners', ['id', 'title', 'subtitle', 'image_url', 'cta_label', 'cta_href', 'position'], [
+246-            [1, 'Elden Ring: Shadow of the Erdtree', 'Return to the Lands Between for the biggest expansion yet',
+247-                self::STEAM . '1245620/library_hero.jpg', 'Buy now',
+```
+</details>
+
+## Assistant · 2026-12-02 08:13:24
+
+Now the code edits: seeder covers and banners, schema, HomeService, card title.
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/backend && python3 - <<'EOF'\ndef edit(p, pairs):\n    s=open(p).read()\n    for a,b in pairs:\n        assert s.count(a)==1,(p,a[:70])\n        s=s.replace(a,b)\n    open(p,'w').write(s)\n\nedit('src/Seeder.php', [\n(\"\"\"    private const STEAM = 'https://cdn.cloudflare.steamstatic.com/steam/apps/';\n\"\"\",\"\"\"    private const STEAM = 'https://cdn.cloudflare.steamstatic.com/steam/apps/';\n\n    /**\n     * App ids without portrait art (library_600x900.jpg and the _2x variant\n     * returned 404 when checked on 2 Dec 2026); these keep the landscape\n     * header.jpg. Every other seeded app id returned 200.\n     */\n    private const NO_PORTRAIT = [2933620, 2778580, 2138330, 378649, 1118010];\n\"\"\"),\n(\"\"\"                $appId ? self::STEAM . $appId . '/header.jpg' : null,\"\"\",\"\"\"                $appId ? self::coverUrl($appId) : null,\"\"\"),\n(\"\"\"    public static function slugify(string $s): string\"\"\",\"\"\"    /** Portrait box art (~2:3) like Eneba's cards; landscape header as fallback. */\n    public static function coverUrl(int $appId): string\n    {\n        return self::STEAM . $appId . (in_array($appId, self::NO_PORTRAIT, true) ? '/header.jpg' : '/library_600x900.jpg');\n    }\n\n    public static function slugify(string $s): string\"\"\"),\n])\n\ns=open('src/Seeder.php').read()\nstart=s.index(\"        $product = static fn (string $slug) => '/product/' . $slug;\")\nend=s.index(\"        // Deals: well-known\")\nnew='''        // Hero row: one wide landscape banner, then portrait tiles (Eneba's layout).\n        $product = static fn (string $slug) => '/product/' . $slug;\n        $tall = static fn (int $appId) => self::STEAM . $appId . '/library_600x900.jpg';\n        $banners = [\n            ['wide', 'Mega Winter Sale', 'Up to -70% on thousands of games, gift cards and top-ups',\n                self::STEAM . '1091500/library_hero.jpg', 'Shop the sale', '/store?sort=discount'],\n            ['tall', 'Elden Ring', 'Rise, Tarnished', $tall(1245620), 'Buy now', $product('elden-ring-steam-global')],\n            ['tall', 'Baldur\\\\'s Gate 3', 'Roll for initiative', $tall(1086940), 'Buy now', $product('baldurs-gate-3-steam-global')],\n            ['tall', 'Black Myth: Wukong', 'Become the Destined One', $tall(2358720), 'Buy now', $product('black-myth-wukong-steam-global')],\n            ['tall', 'Hollow Knight: Silksong', 'Hornet\\\\'s journey begins', $tall(10303
+… [4187 more characters truncated]
+```
+
+<details><summary>Tool result</summary>
+
+```
+Seeded 146 products, 481 offers, 4830 keys in 0.2s
+122|5|19
+{"ok":true,"db":true}Age of Empires II: Definitive Edition (PC) Steam Key GLOBAL
+Battlefield 2042 (PC) EA App Key TURKEY
+Cuphead (Nintendo Switch) eShop Key NORTH AMERICA
+Death Stranding Director's Cut (PC) Epic Games Key GLOBAL
+Fallout 4 (PC) Steam Key GLOBAL
+Helldivers 2 (PC) Steam Key GLOBAL
+Lethal Company (PC) Steam Key GLOBAL
+Ori and the Will of the Wisps (PC/Xbox Series X|S) Xbox Live Key GLOBAL
+Red Dead Online (PC) Rockstar Key GLOBAL
+Stardew Valley (Nintendo Switch) eShop Key EUROPE
+Subnautica 2 (PC) Steam Key GLOBAL
+Tom Clancy's Rainbow Six Siege (PC) Ubisoft Connect Key GLOBAL
+["wide","Mega Winter Sale","/store?sort=discount"]
+["tall","Elden Ring","/product/elden-ring-steam-global"]
+["tall","Baldur's Gate 3","/product/baldurs-gate-3-steam-global"]
+["tall","Black Myth: Wukong","/product/black-myth-wukong-steam-global"]
+["tall","Hollow Knight: Silksong","/product/hollow-knight-silksong-nintendo-europe"]
+["tall","Monster Hunter Wilds","/product/monster-hunter-wilds-steam-global"]
+["tall","Kingdom Come: Deliverance II","/product/kingdom-come-deliverance-ii-steam-global"]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/backend/db/migrations && ls; { echo \"-- Portrait box art (Steam library_600x900.jpg, each URL checked for HTTP 200 on 2 Dec 2026).\"; echo \"-- Generated from the seed; idempotent (re-running sets the same values).\"; echo \"--   psql \\\"\\$DATABASE_URL_UNPOOLED\\\" -v ON_ERROR_STOP=1 -f db/migrations/002_portrait_covers.sql\"; echo \"BEGIN;\"; psql eneba -tAc \"select format('UPDATE products SET cover_url = %L WHERE slug = %L;', cover_url, slug) from products where cover_url like '%library_600x900%' order by id\"; echo \"COMMIT;\"; } > 002_portrait_covers.sql; { echo \"-- Banner variants: one wide hero + portrait tiles. Replaces all banner rows (no FKs point at banners).\"; echo \"-- Idempotent:\"; echo \"--   psql \\\"\\$DATABASE_URL_UNPOOLED\\\" -v ON_ERROR_STOP=1 -f db/migrations/003_banner_variants.sql\"; echo \"BEGIN;\"; echo \"ALTER TABLE banners ADD COLUMN IF NOT EXISTS variant text NOT NULL DEFAULT 'wide';\"; echo \"ALTER TABLE banners DROP CONSTRAINT IF EXISTS banners_variant_check;\"; echo \"ALTER TABLE banners ADD CONSTRAINT banners_variant_check CHECK (variant IN ('wide', 'tall'));\"; echo \"DELETE FROM banners;\"; psql eneba -tAc \"select format('INSERT INTO banners (id, variant, title, subtitle, image_url, cta_label, cta_href, position) VALUES (%s, %L, %L, %L, %L, %L, %L, %s);', id, variant, title, subtitle, image_url, cta_label, cta_href, position) from banners order by id\"; echo \"SELECT setval(pg_get_serial_sequence('banners', 'id'), (SELECT max(id) FROM banners));\"; echo \"COMMIT;\"; } > 003_banner_variants.sql; wc -l *.sql; cat 003_banner_variants.sql | head -12"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+001_login_attempts.sql
+       9 001_login_attempts.sql
+     127 002_portrait_covers.sql
+      17 003_banner_variants.sql
+     153 total
+-- Banner variants: one wide hero + portrait tiles. Replaces all banner rows (no FKs point at banners).
+-- Idempotent:
+--   psql "$DATABASE_URL_UNPOOLED" -v ON_ERROR_STOP=1 -f db/migrations/003_banner_variants.sql
+BEGIN;
+ALTER TABLE banners ADD COLUMN IF NOT EXISTS variant text NOT NULL DEFAULT 'wide';
+ALTER TABLE banners DROP CONSTRAINT IF EXISTS banners_variant_check;
+ALTER TABLE banners ADD CONSTRAINT banners_variant_check CHECK (variant IN ('wide', 'tall'));
+DELETE FROM banners;
+INSERT INTO banners (id, variant, title, subtitle, image_url, cta_label, cta_href, position) VALUES (1, 'wide', 'Mega Winter Sale', 'Up to -70% on thousands of games, gift cards and top-ups', 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/library_hero.jpg', 'Shop the sale', '/store?sort=discount', 1);
+INSERT INTO banners (id, variant, title, subtitle, image_url, cta_label, cta_href, position) VALUES (2, 'tall', 'Elden Ring', 'Rise, Tarnished', 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/library_600x900.jpg', 'Buy now', '/product/elden-ring-steam-global', 2);
+INSERT INTO banners (id, variant, title, subtitle, image_url, cta_label, cta_href, position) VALUES (3, 'tall', 'Baldur''s Gate 3', 'Roll for initiative', 'https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/library_600x900.jpg', 'Buy now', '/product/baldurs-gate-3-steam-global', 3);
+INSERT INTO banners (id, variant, title, subtitle, image_url, cta_label, cta_href, position) VALUES (4, 'tall', 'Black Myth: Wukong', 'Become the Destined One', 'https://cdn.cloudflare.steamstatic.com/steam/apps/2358720/library_600x900.jpg', 'Buy now', '/product/black-myth-wukong-steam-global
+… [6 more characters truncated]
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/backend && dropdb --if-exists eneba_migr && createdb eneba_migr && git show HEAD:backend/db/schema.sql | psql -q eneba_migr -v ON_ERROR_STOP=1 2>&1 | grep -v NOTICE; psql -q eneba_migr -c \"insert into banners (title,image_url,cta_label,cta_href) values ('old','x','y','z')\"; for r in 1 2; do for f in db/migrations/00*.sql; do psql -q eneba_migr -v ON_ERROR_STOP=1 -f $f >/dev/null || echo \"FAIL $f\"; done; done; psql eneba_migr -tAc \"select variant, count(*) from banners group by 1\"; dropdb eneba_migr"
+}
+```
+
+<details><summary>Tool result</summary>
+
+```
+NOTICE:  database "eneba_migr" does not exist, skipping
+psql:db/migrations/001_login_attempts.sql:8: NOTICE:  relation "login_attempts" already exists, skipping
+psql:db/migrations/001_login_attempts.sql:9: NOTICE:  relation "login_attempts_email_idx" already exists, skipping
+psql:db/migrations/003_banner_variants.sql:6: NOTICE:  constraint "banners_variant_check" of relation "banners" does not exist, skipping
+psql:db/migrations/001_login_attempts.sql:8: NOTICE:  relation "login_attempts" already exists, skipping
+psql:db/migrations/001_login_attempts.sql:9: NOTICE:  relation "login_attempts_email_idx" already exists, skipping
+psql:db/migrations/003_banner_variants.sql:5: NOTICE:  column "variant" of relation "banners" already exists, skipping
+tall|6
+wide|1
+```
+</details>
+
+**Tool call · Bash**
+
+```json
+{
+ "command": "cd /Users/matasbasinskas/Code/eneba-marketplace/backend/tests && python3 - <<'EOF'\ndef edit(p, pairs):\n    s=open(p).read()\n    for a,b in pairs:\n        assert s.count(a)==1,(p,a[:70])\n        s=s.replace(a,b)\n    open(p,'w').write(s)\nedit('ApiTestCase.php',[(\"\"\"        foreach (['id', 'slug', 'name', 'type',\"\"\",\"\"\"        foreach (['id', 'slug', 'name', 'title', 'type',\"\"\"),\n(\"\"\"        $this->assertIsInt($card['offersCount']);\"\"\",\"\"\"        $this->assertIsInt($card['offersCount']);\n        $this->assertStringStartsWith($card['name'], $card['title']);\n        $this->assertStringEndsWith(mb_strtoupper($card['region']['name']), $card['title']);\"\"\")])\nedit('HomeTest.php',[(\"\"\"        $banner = $this->get('/api/blocks/banners')->data()['items'][0];\n        $this->assertSame(['id', 'title', 'subtitle', 'imageUrl', 'ctaLabel', 'ctaHref'], array_keys($banner));\"\"\",\"\"\"        $banners = $this->get('/api/blocks/banners')->data()['items'];\n        $this->assertSame(['id', 'variant', 'title', 'subtitle', 'imageUrl', 'ctaLabel', 'ctaHref'], array_keys($banners[0]));\n        // Hero row: one wide landscape banner first, then portrait tiles.\n        $this->assertSame('wide', $banners[0]['variant']);\n        $this->assertStringEndsWith('library_hero.jpg', $banners[0]['imageUrl']);\n        $this->assertSame(array_fill(0, 6, 'tall'), array_column(array_slice($banners, 1), 'variant'));\n        foreach (array_slice($banners, 1) as $tile) {\n            $this->assertStringEndsWith('library_600x900.jpg', $tile['imageUrl']);\n            $this->assertStatus(200, $this->get('/api/products/' . substr($tile['ctaHref'], strlen('/product/'))));\n        }\"\"\")])\nedit('CatalogTest.php',[(\"\"\"    public function testUnknownProductIs404(): void\"\"\",\"\"\"    public function testListingTitles(): void\n    {\n        $title = fn (string $slug) => $this->get('/api/products/' . $slug)->data()['product']['title'];\n        $this->assertSame('Elden Ring (PC) Steam Key GLOBAL', $title('elden-ring-steam-global'));\n        $this->assertSame('Elden Ring (PS5) PSN Key EUROPE', $title('elden-ring-psn-europe'));\n        $this->assertSame('Forza Horizon 5 (PC/Xbox Series X|S) Xbox Live Key GLOBAL', $title('forza-horizon-5-xbox-global'));\n        $this->assertSame('Hollow Knight: Silksong (Nintendo Switch) eShop Key EUROPE', $title('hollow-knight-silksong-nintendo-europe'));\n        $this->assertSame('Battlefield 2042 (PC)
+… [1773 more characters truncated]
+```
+
+<details><summary>Tool result</summary>
+
+```
+Time: 00:08.050, Memory: 14.00 MB
+
+OK (54 tests, 1890 assertions)
+5387c62 Backend: Eneba-style listing titles, portrait covers, wide/tall hero banners (+ migrations 002, 003)
+```
+</details>
+
+## Assistant · 2026-12-02 08:14:34
+
+[Certain] All four items are done and committed as `5387c62` (only `backend/` staged); `composer test` passes with **54 tests, 1890 assertions**, and `php -l` passes on every file.
+
+**Production commands** (run from the repo root; each file can safely be run again):
+```bash
+cd backend
+psql "$DATABASE_URL_UNPOOLED" -v ON_ERROR_STOP=1 -f db/migrations/001_login_attempts.sql   # only if not applied yet
+psql "$DATABASE_URL_UNPOOLED" -v ON_ERROR_STOP=1 -f db/migrations/002_portrait_covers.sql
+psql "$DATABASE_URL_UNPOOLED" -v ON_ERROR_STOP=1 -f db/migrations/003_banner_variants.sql
+```
+The listing titles need no migration: they are built in code from existing columns, so they go live with the deploy.
+
+1. **Titles.** `CatalogService::listingTitle()` builds the title in one place, inside the card mapper, so every ProductCard gets it.
+   - Games: `Elden Ring (PC) Steam Key GLOBAL`, `Elden Ring (PS5) PSN Key EUROPE`, `Forza Horizon 5 (PC/Xbox Series X|S) Xbox Live Key GLOBAL`, `Cuphead (Nintendo Switch) eShop Key NORTH AMERICA`.
+   - DLC: `Elden Ring: Shadow of the Erdtree (DLC) (PC) Steam Key GLOBAL`.
+   - Gift cards, subscriptions and points: `Steam Gift Card 20 EUR EUROPE`.
+   - Every PSN product shows "PS5".
+   - I kept the existing product names. Your "Steam Wallet Gift Card" example would have meant renaming products in production too.
+   - Search still matches on the name only.
+2. **Covers.** I checked the portrait image for all 121 Steam ids with curl: 116 return 200. Five have neither the 1x nor the 2x portrait (Black Ops 6 and four DLC), so they keep `header.jpg`. Seeded products now have 122 portrait covers, 5 header covers and 19 with no cover (gift cards and the like). Migration 002 holds the 122 `UPDATE … WHERE slug=…` lines. They match production only if production was seeded from the same data, which I believe is true because the seed is deterministic.
+3. **Banners.** A new `variant` column (`wide`/`tall`) is in the schema and the API.
+   - The wide hero is "Mega Winter Sale", using Cyberpunk 2077's `library_hero.jpg` and linking to `/store?sort=discount`.
+   - Six tall tiles follow, using portrait art: Elden Ring, Baldur's Gate 3, Black Myth: Wukong, Hollow Knight: Silksong (its product page is the Nintendo EU listing), Monster Hunter Wilds and Kingdom Come II. Each links to its product page; the seed and the tests check those pages exist.
+   - Migration 003 adds the column and its check, deletes all banner rows, inserts the 7 new ones and resets the id sequence.
+4. **Tests.** Every product card in the tests is now checked for a title that starts with the name and ends with the region in capitals. There are new tests for nine exact titles and for the cover URL pattern, and the banner test checks the wide-then-tall order and that each tile's product page exists.
+
+**Migrations checked locally:** I applied 001–003 twice in a row to a scratch database built from the old schema, with no errors and 1 wide + 6 tall banners at the end. They have not been run on Neon; that's yours to do with the commands above.
 
 
 # Sub-agent: Review marketplace code
