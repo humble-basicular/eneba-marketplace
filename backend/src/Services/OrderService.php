@@ -28,6 +28,8 @@ final class OrderService
 {
     public const RESERVATION_MINUTES = 15;
     private const MAX_LINES = 20;
+    /** At most this many keys per order, so one buyer cannot lock a whole offer's stock. */
+    public const MAX_KEYS_PER_ORDER = 10;
 
     public function __construct(
         private PDO $db,
@@ -44,6 +46,20 @@ final class OrderService
 
         $this->db->beginTransaction();
         try {
+            // One pending reservation per user: a new checkout replaces the old
+            // one ("back to cart, change it, order again"). Its keys are freed
+            // first, so the new order can pick them up again. FOR UPDATE waits
+            // for a payment running right now; the status re-check then skips
+            // an order that just got paid. If this order fails, the rollback
+            // restores the old reservation.
+            $stmt = $this->db->prepare(
+                "SELECT id FROM orders WHERE user_id = :u AND status = 'pending' FOR UPDATE"
+            );
+            $stmt->execute([':u' => $userId]);
+            foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $pendingId) {
+                $this->cancel((int) $pendingId);
+            }
+
             // Server-side prices: whatever the browser cart said is ignored.
             $sql = new Sql();
             $stmt = $this->db->prepare(
@@ -168,6 +184,11 @@ final class OrderService
         if ($errors) {
             throw HttpException::validation($errors);
         }
+        if (array_sum($lines) > self::MAX_KEYS_PER_ORDER) {
+            throw HttpException::validation([
+                'items' => sprintf('At most %d keys per order.', self::MAX_KEYS_PER_ORDER),
+            ]);
+        }
         return $lines;
     }
 
@@ -244,26 +265,50 @@ final class OrderService
         return $this->get($userId, $orderId);
     }
 
-    /** Cancels an order and gives back any keys it still holds. */
+    /**
+     * Cancels a pending order and gives back the keys it still holds.
+     * Must run inside a transaction. The status guard means a paid (or
+     * already cancelled) order is never touched, whatever the caller saw.
+     */
     private function cancel(int $orderId): void
     {
+        $stmt = $this->db->prepare(
+            "UPDATE orders SET status = 'cancelled' WHERE id = :id AND status = 'pending' RETURNING id"
+        );
+        $stmt->execute([':id' => $orderId]);
+        if ($stmt->fetchColumn() === false) {
+            return;
+        }
         $this->db->prepare(
             "UPDATE keys SET status = 'available', reserved_until = NULL, order_item_id = NULL
-             WHERE status = 'reserved'
-               AND order_item_id IN (SELECT id FROM order_items WHERE order_id = :id)"
+             WHERE order_item_id IN (SELECT id FROM order_items WHERE order_id = :id)
+               AND status = 'reserved'"
         )->execute([':id' => $orderId]);
-        $this->db->prepare("UPDATE orders SET status = 'cancelled' WHERE id = :id")->execute([':id' => $orderId]);
     }
 
-    /** Lazily cancels this user's pending orders whose reservation ran out. */
+    /**
+     * Lazily cancels this user's pending orders whose reservation ran out.
+     * Rows are locked (SKIP LOCKED: an order being paid right now is left
+     * alone) and cancel() re-checks the status, so a paid order cannot flip
+     * to cancelled.
+     */
     private function expireStale(int $userId): void
     {
-        $stmt = $this->db->prepare(
-            "SELECT id FROM orders WHERE user_id = :u AND status = 'pending' AND reserved_until <= now()"
-        );
-        $stmt->execute([':u' => $userId]);
-        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $id) {
-            $this->cancel((int) $id);
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                "SELECT id FROM orders
+                 WHERE user_id = :u AND status = 'pending' AND reserved_until <= now()
+                 FOR UPDATE SKIP LOCKED"
+            );
+            $stmt->execute([':u' => $userId]);
+            foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $id) {
+                $this->cancel((int) $id);
+            }
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
         }
     }
 

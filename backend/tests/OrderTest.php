@@ -215,4 +215,83 @@ final class OrderTest extends ApiTestCase
         // Paying again stays an error.
         $this->assertError(409, 'reservation_expired', $this->post("/api/orders/{$order['id']}/pay", self::CARD_OK, $token));
     }
+
+    public function testNewOrderReplacesThePendingOne(): void
+    {
+        $token = $this->signUp();
+        $offerId = $this->makeOffer(2);
+        $first = $this->createOrder($token, $offerId, 2);
+        $this->assertSame(0, $this->stock($offerId));
+
+        // Back to cart, order again: my own reservation must not block me.
+        $second = $this->createOrder($token, $offerId, 2);
+        $this->assertSame('cancelled', $this->get("/api/orders/{$first['id']}", [], $token)->data()['order']['status']);
+        $this->assertSame(0, $this->stock($offerId));
+        $this->assertSame(2, (int) $this->scalar(
+            "SELECT count(*) FROM keys k JOIN order_items oi ON oi.id = k.order_item_id WHERE oi.order_id = :o AND k.status = 'reserved'",
+            [':o' => $second['id']]
+        ));
+        $this->assertError(409, 'reservation_expired', $this->post("/api/orders/{$first['id']}/pay", self::CARD_OK, $token));
+        $this->assertStatus(200, $this->post("/api/orders/{$second['id']}/pay", self::CARD_OK, $token));
+    }
+
+    public function testFailedNewOrderKeepsTheOldReservation(): void
+    {
+        $token = $this->signUp();
+        $offerId = $this->makeOffer(2);
+        $first = $this->createOrder($token, $offerId, 2);
+
+        $this->assertError(409, 'out_of_stock', $this->post('/api/orders', ['items' => [['offerId' => $this->makeOffer(0), 'quantity' => 1]]], $token));
+        $this->assertSame('pending', $this->get("/api/orders/{$first['id']}", [], $token)->data()['order']['status']);
+        $this->assertSame(0, $this->stock($offerId));
+    }
+
+    public function testNewOrderNeverCancelsAPaidOrder(): void
+    {
+        $token = $this->signUp();
+        $paid = $this->createOrder($token, $this->makeOffer(2), 1);
+        $this->assertStatus(200, $this->post("/api/orders/{$paid['id']}/pay", self::CARD_OK, $token));
+        $this->createOrder($token, $this->makeOffer(2), 1);
+        $order = $this->get("/api/orders/{$paid['id']}", [], $token)->data()['order'];
+        $this->assertSame('paid', $order['status']);
+        $this->assertCount(1, $order['items'][0]['keys']);
+    }
+
+    public function testTotalKeysPerOrderIsCapped(): void
+    {
+        $token = $this->signUp();
+        $res = $this->post('/api/orders', ['items' => [
+            ['offerId' => $this->makeOffer(10), 'quantity' => 6],
+            ['offerId' => $this->makeOffer(10), 'quantity' => 5],
+        ]], $token);
+        $this->assertError(422, 'validation_failed', $res);
+        $this->assertArrayHasKey('items', $res->data()['error']['fields']);
+    }
+
+    public function testExpirySkipsAnOrderLockedByAPaymentInProgress(): void
+    {
+        $token = $this->signUp();
+        $offerId = $this->makeOffer(1);
+        $order = $this->createOrder($token, $offerId, 1);
+        self::$db->prepare("UPDATE orders SET reserved_until = now() - interval '1 minute' WHERE id = :id")->execute([':id' => $order['id']]);
+
+        // A second connection holds the order row, like a payment mid-flight.
+        $other = \App\Database::connect(getenv('TEST_DATABASE_URL') ?: 'postgresql://localhost/eneba_test');
+        $other->beginTransaction();
+        $other->exec('SET LOCAL lock_timeout = 0');
+        $other->prepare('SELECT id FROM orders WHERE id = :id FOR UPDATE')->execute([':id' => $order['id']]);
+        try {
+            // Reading the list must neither block nor cancel the locked order.
+            self::$db->exec("SET lock_timeout = '2s'");
+            $list = $this->get('/api/orders', [], $token);
+            $this->assertStatus(200, $list);
+            $this->assertSame('pending', $list->data()['items'][0]['status']);
+        } finally {
+            self::$db->exec('SET lock_timeout = 0');
+            $other->rollBack();
+        }
+        // Once the lock is gone, the expired order is cancelled as usual.
+        $this->assertSame('cancelled', $this->get('/api/orders', [], $token)->data()['items'][0]['status']);
+        $this->assertSame(1, $this->stock($offerId));
+    }
 }
