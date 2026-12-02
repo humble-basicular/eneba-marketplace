@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { ordersApi } from '../api/endpoints';
-import type { Order, PaymentInput } from '../api/types';
+import { displayTitle, type Order, type PaymentInput } from '../api/types';
 import { useCart } from '../cart/CartContext';
 import type { CartLine } from '../cart/cartReducer';
 import { formatMoney } from '../lib/money';
@@ -145,7 +145,7 @@ function OrderLines({ order }: { order: Order }) {
     <ul className="summary-lines">
       {order.items.map((it) => (
         <li key={it.id}>
-          <span>{it.product.name} <span className="muted">· {it.seller.name} × {it.quantity}</span></span>
+          <span>{displayTitle(it.product)} <span className="muted">· {it.seller.name} × {it.quantity}</span></span>
           <span>{formatMoney(it.unitPriceCents * it.quantity)}</span>
         </li>
       ))}

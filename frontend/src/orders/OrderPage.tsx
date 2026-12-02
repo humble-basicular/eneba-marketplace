@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { ordersApi } from '../api/endpoints';
+import { displayTitle } from '../api/types';
 import { Cover } from '../components/Cover';
 import { ErrorBox } from '../components/ErrorBox';
 import { CopyIcon } from '../components/Icons';
@@ -52,7 +53,7 @@ export function OrderPage() {
               <Cover product={it.product} />
             </Link>
             <div className="order-item__body">
-              <Link to={`/product/${it.product.slug}`} className="order-item__name">{it.product.name}</Link>
+              <Link to={`/product/${it.product.slug}`} className="order-item__name">{displayTitle(it.product)}</Link>
               <p className="muted">
                 {it.seller.name} · {it.quantity} × {formatMoney(it.unitPriceCents)}
               </p>

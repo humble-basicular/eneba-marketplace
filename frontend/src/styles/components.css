@@ -2,8 +2,12 @@
 
 /* ---------- cover / gradient tile ---------- */
 .cover { width: 100%; height: 100%; object-fit: cover; }
-.cover--tile { display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center; }
-.cover--tile span { font-weight: 800; font-size: 18px; line-height: 1.15; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
+.cover--tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 16px; text-align: center; overflow: hidden;
+}
+.cover__brand { font-size: 28px; line-height: 1; color: rgba(255, 255, 255, 0.85); }
+.cover__name { font-weight: 800; font-size: 18px; line-height: 1.15; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); overflow-wrap: anywhere; }
 
 /* ---------- product card ---------- */
 .pcard {
@@ -13,17 +17,21 @@
 .pcard--hl { border-color: var(--teal); }
 .pcard:hover { border-color: var(--violet); }
 .pcard--hl:hover { border-color: var(--teal); }
-.pcard__media { position: relative; display: block; height: 202px; background: #12052f; }
-.pcard__cover { height: 180px; width: 100%; }
+/* Portrait cover like Eneba (222×311 inside a 224 px card); the platform strip sits on its bottom edge. */
+.pcard__media { position: relative; display: block; aspect-ratio: 222 / 311; background: #12052f; overflow: hidden; }
+.pcard__cover { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pcard__cover.cover--tile { padding-bottom: 38px; }
 .pcard__platform {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: #0d0420;
-  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: rgba(13, 4, 32, 0.92);
+  display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; padding: 0 6px;
 }
+.pcard__platform svg { width: 12px; height: 12px; flex: none; }
 .pcard__badge {
   position: absolute; left: 0; bottom: 22px; background: var(--teal); color: #0b2a22;
   font-size: 12px; font-weight: 800; padding: 6px 8px; text-transform: uppercase;
 }
-.pcard__body { display: flex; flex-direction: column; padding: 16px 15px; flex: 1; }
+.pcard__body { display: flex; flex-direction: column; padding: 12px 15px 16px; flex: 1; }
 .pcard__title { font-size: 13px; font-weight: 700; line-height: 18px; height: 36px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .pcard__title a:hover { text-decoration: underline; }
 .pcard__region { margin-top: 5px; color: var(--teal); font-size: 12px; font-weight: 700; text-transform: uppercase; }
@@ -36,7 +44,7 @@
 .pcard__soldout { padding-top: 14px; font-size: 18px; font-weight: 700; color: var(--text-muted); }
 .pcard__actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 16px; }
 .pcard__offers { background: var(--bg-dark); }
-.pcard--skeleton { height: 420px; }
+.pcard--skeleton .pcard__body { min-height: 230px; }
 .sk-line { height: 14px; margin-bottom: 10px; }
 .sk-line--short { width: 40%; }
 .sk-line--price { height: 26px; width: 55%; margin-top: 20px; }
@@ -53,7 +61,7 @@
 .rail__track--static { display: flex; gap: 20px; overflow: hidden; }
 .rail__track--static > * { flex: 0 0 224px; }
 .rail__arrow {
-  position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 36px; height: 56px;
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 36px; height: 56px; padding: 0;
   background: rgba(31, 10, 77, 0.85); border: 0; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center;
   opacity: 0; transition: opacity 0.15s;
 }
@@ -61,30 +69,47 @@
 .rail__arrow--left { left: -18px; }
 .rail__arrow--right { right: -18px; }
 
-/* ---------- home ---------- */
-.home-banners { padding: 0 0 8px; }
-.home-banners .container { max-width: none; padding: 0; }
-.rail--banners .rail__track { gap: 0; }
-.rail--banners .rail__track > * { flex: 0 0 auto; }
-.rail--banners .rail__arrow--left { left: 0; }
-.rail--banners .rail__arrow--right { right: 0; }
-.banner-row { display: flex; }
-.banner-tile { position: relative; display: block; width: 288px; height: 288px; overflow: hidden; }
-.banner-row .banner-tile { width: 288px; }
-.banner-tile__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
-.banner-tile:hover .banner-tile__img { transform: scale(1.04); }
-.banner-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(31, 10, 77, 0) 35%, rgba(31, 10, 77, 0.92) 100%); }
-.banner-tile__text { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 1; }
-.banner-tile__text h2 { font-size: 22px; font-weight: 800; line-height: 1.1; }
-.banner-tile__text p { font-size: 13px; color: var(--text-soft); margin: 6px 0 12px; }
+/* ---------- home: hero ---------- */
+/* Full-bleed row. Height follows the viewport width (~288 px at 1440, ~384 at 1920).
+   The wide banner grows to fill whatever the tall (1:2) tiles leave; tiles that don't
+   fit wrap onto a second line that overflow:hidden cuts away. */
+.hero { --hero-h: clamp(200px, 20vw, 480px); display: flex; flex-wrap: wrap; align-content: flex-start; height: var(--hero-h); overflow: hidden; }
+.hero--loading { width: 100%; }
+.hero-error { padding-top: 24px; }
+.banner { position: relative; display: block; height: var(--hero-h); overflow: hidden; }
+.banner--wide { flex: 1 0 62%; }
+.banner--tall { flex: 0 0 calc(var(--hero-h) / 2); }
+.banner__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+.banner:hover .banner__img { transform: scale(1.03); }
+.banner::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.banner--wide::after { background: linear-gradient(90deg, rgba(31, 10, 77, 0.9) 0%, rgba(31, 10, 77, 0.55) 40%, rgba(31, 10, 77, 0) 70%); }
+.banner--tall::after { background: linear-gradient(180deg, rgba(31, 10, 77, 0) 45%, rgba(31, 10, 77, 0.95) 100%); }
+.banner__text { position: absolute; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.banner--wide .banner__text { left: clamp(20px, 4vw, 80px); bottom: 0; top: 0; justify-content: center; max-width: min(46%, 560px); }
+.banner--tall .banner__text { left: 10px; right: 10px; bottom: 12px; }
+.banner__title { font-weight: 800; line-height: 1.1; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; }
+.banner--wide .banner__title { font-size: clamp(22px, 2.3vw, 48px); -webkit-line-clamp: 3; }
+.banner--tall .banner__title { font-size: clamp(13px, 0.95vw, 19px); -webkit-line-clamp: 4; }
+.banner__sub { font-size: clamp(13px, 1vw, 18px); color: var(--text-soft); margin: 10px 0 18px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.banner--tall .banner__cta { margin-top: 10px; height: auto; min-height: 30px; padding: 6px 10px; font-size: 13px; white-space: normal; text-align: center; max-width: 100%; }
 
+/* ---------- home: category rail ---------- */
 .home-cats { padding: 32px 0 8px; }
 .home-cats__skeleton { height: 70px; }
-.rail--cats .rail__track { gap: 8px; }
-.rail--cats .rail__track > * { flex: 0 0 105px; }
-.rail--cats .rail__arrow { opacity: 1; background: none; height: 40px; }
-.cat-tile { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; font-weight: 700; text-align: center; }
-.cat-tile__icon { width: 34px; height: 34px; }
+/* Arrows live in the rail's side padding, so they never cover an item. */
+.rail--cats { padding: 0 32px; }
+.rail--cats .rail__track { gap: 0; scroll-snap-type: x mandatory; container-type: inline-size; }
+/* Fit a whole number of ~104 px items in the visible width, so the last one is never cut
+   in half ("Ubisoft Co…"). round() is modern CSS; older browsers keep the plain 104 px. */
+.rail--cats .rail__track > * { flex: 0 0 104px; }
+@supports (width: calc(100cqw / round(down, 10.5, 1))) {
+  .rail--cats .rail__track > * { flex-basis: calc(100cqw / max(1, round(down, 100cqw / 104px, 1))); }
+}
+.rail--cats .rail__arrow { opacity: 1; background: none; width: 28px; height: 40px; }
+.rail--cats .rail__arrow--left { left: 0; }
+.rail--cats .rail__arrow--right { right: 0; }
+.cat-tile { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 2px; font-size: 13px; font-weight: 700; text-align: center; line-height: 1.2; }
+.cat-tile__icon { width: 32px; height: 32px; flex: none; }
 .cat-tile:hover { color: var(--accent); }
 
 .band { padding: 40px 0; }

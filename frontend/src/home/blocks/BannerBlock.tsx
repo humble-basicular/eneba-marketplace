@@ -1,49 +1,54 @@
 import { Link } from 'react-router-dom';
 import type { Banner, HomeBlock } from '../../api/types';
 import { ErrorBox } from '../../components/ErrorBox';
-import { Rail } from '../../components/Rail';
 import { useBlock } from './useBlock';
 
-/** Row of tall promo tiles (Eneba's hero), scrollable when they don't fit. */
+/**
+ * Eneba's hero row, full width (edge to edge): one big `wide` banner on the left,
+ * then portrait `tall` tiles filling the rest of the row. How many tall tiles fit is
+ * decided by CSS (flex-wrap + a fixed row height hides the ones that would wrap),
+ * so it adapts to any screen width without JavaScript.
+ * Older data without `variant`: the first banner is treated as the wide one.
+ */
+export function splitBanners(items: Banner[]): { wide: Banner | undefined; tall: Banner[] } {
+  const wide = items.find((b) => b.variant === 'wide') ?? (items.some((b) => b.variant) ? undefined : items[0]);
+  return { wide, tall: items.filter((b) => b !== wide) };
+}
+
 export function BannerBlock({ block }: { block: HomeBlock }) {
   const { data, isPending, isError, refetch } = useBlock<Banner>(block);
 
-  return (
-    <section className="home-banners" aria-label={block.title}>
-      <div className="container">
-        {isPending ? (
-          <div className="banner-row">
-            {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton banner-tile" />)}
-          </div>
-        ) : isError ? (
-          <ErrorBox message="Promotions could not be loaded." onRetry={() => void refetch()} />
-        ) : (
-          <Rail label={block.title} className="rail--banners">
-            {data.items.map((b) => (
-              <BannerLink key={b.id} banner={b} />
-            ))}
-          </Rail>
-        )}
+  if (isPending) return <div className="hero hero--loading skeleton" aria-label="Loading promotions" />;
+  if (isError)
+    return (
+      <div className="container hero-error">
+        <ErrorBox message="Promotions could not be loaded." onRetry={() => void refetch()} />
       </div>
+    );
+
+  const { wide, tall } = splitBanners(data.items);
+  return (
+    <section className="hero" aria-label={block.title}>
+      {wide && <BannerLink banner={wide} kind="wide" />}
+      {tall.map((b) => (
+        <BannerLink key={b.id} banner={b} kind="tall" />
+      ))}
     </section>
   );
 }
 
-function BannerLink({ banner: b }: { banner: Banner }) {
-  // External links open normally, internal ones go through the router (no reload).
+function BannerLink({ banner: b, kind }: { banner: Banner; kind: 'wide' | 'tall' }) {
   const inner = (
     <>
-      <img src={b.imageUrl} alt="" className="banner-tile__img" loading="lazy" />
-      <div className="banner-tile__text">
-        <h2>{b.title}</h2>
-        <p>{b.subtitle}</p>
-        <span className="btn btn--primary">{b.ctaLabel}</span>
+      <img src={b.imageUrl} alt="" className="banner__img" loading={kind === 'wide' ? 'eager' : 'lazy'} />
+      <div className="banner__text">
+        <h2 className="banner__title">{b.title}</h2>
+        {kind === 'wide' && <p className="banner__sub">{b.subtitle}</p>}
+        <span className="btn btn--primary banner__cta">{b.ctaLabel}</span>
       </div>
     </>
   );
-  return b.ctaHref.startsWith('/') ? (
-    <Link to={b.ctaHref} className="banner-tile" aria-label={`${b.title}: ${b.ctaLabel}`}>{inner}</Link>
-  ) : (
-    <a href={b.ctaHref} className="banner-tile" aria-label={`${b.title}: ${b.ctaLabel}`}>{inner}</a>
-  );
+  const props = { className: `banner banner--${kind}`, 'aria-label': `${b.title}: ${b.ctaLabel}` };
+  // Internal links go through the router (no page reload), external ones are plain <a>.
+  return b.ctaHref.startsWith('/') ? <Link to={b.ctaHref} {...props}>{inner}</Link> : <a href={b.ctaHref} {...props}>{inner}</a>;
 }

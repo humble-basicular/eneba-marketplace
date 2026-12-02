@@ -110,7 +110,8 @@ export const PRODUCTS: MockProduct[] = SEEDS.map((s, i) => {
   return {
     id: i + 1, slug, name,
     type: TYPES[type]!, platform: PLATFORMS[platform]!, region: REGIONS[region]!,
-    coverUrl: appId ? steam(appId) : null,
+    title: `${name} ${REGIONS[region]!.name.toUpperCase()}`,
+    coverUrl: appId ? steam(appId, 'library_600x900.jpg') : null,
     fromPriceCents: from,
     msrpCents,
     discountPercent: from !== null && msrpCents && msrpCents > from ? Math.round(((msrpCents - from) / msrpCents) * 100) : null,
@@ -125,9 +126,10 @@ export const PRODUCTS: MockProduct[] = SEEDS.map((s, i) => {
 });
 
 export const BANNERS = [
-  { id: 1, title: 'Elden Ring Nightreign', subtitle: 'Co-op roguelike in the Lands Between', imageUrl: steam(2622380, 'library_hero.jpg'), ctaLabel: 'Buy now', ctaHref: '/product/elden-ring-nightreign-pc-steam-key' },
-  { id: 2, title: 'Up to -90% on RPGs', subtitle: 'Keys from trusted sellers', imageUrl: steam(1086940, 'library_hero.jpg'), ctaLabel: 'Shop RPGs', ctaHref: '/store?genre=rpg' },
-  { id: 3, title: 'Monster Hunter Wilds', subtitle: 'Hunt together, pay less', imageUrl: steam(2246340, 'library_hero.jpg'), ctaLabel: 'See offers', ctaHref: '/product/monster-hunter-wilds-pc-steam-key' },
-  { id: 4, title: 'Gift cards', subtitle: 'Steam, PSN, Xbox and more', imageUrl: steam(1091500, 'library_hero.jpg'), ctaLabel: 'Browse', ctaHref: '/store?type=gift-card' },
-  { id: 5, title: 'Black Myth: Wukong', subtitle: 'Action RPG of the year', imageUrl: steam(2358720, 'library_hero.jpg'), ctaLabel: 'Buy now', ctaHref: '/product/black-myth-wukong-pc-steam-key' },
+  { id: 1, variant: 'wide' as const, title: 'Elden Ring Nightreign', subtitle: 'Co-op roguelike in the Lands Between', imageUrl: steam(2622380, 'library_hero.jpg'), ctaLabel: 'Buy now', ctaHref: '/product/elden-ring-nightreign-pc-steam-key' },
+  { id: 2, variant: 'tall' as const, title: 'Up to -90% on RPGs', subtitle: 'Keys from trusted sellers', imageUrl: steam(1086940, 'library_600x900.jpg'), ctaLabel: 'Shop RPGs', ctaHref: '/store?genre=rpg' },
+  { id: 3, variant: 'tall' as const, title: 'Monster Hunter Wilds', subtitle: 'Hunt together, pay less', imageUrl: steam(2246340, 'library_600x900.jpg'), ctaLabel: 'See offers', ctaHref: '/product/monster-hunter-wilds-pc-steam-key' },
+  { id: 4, variant: 'tall' as const, title: 'Gift cards', subtitle: 'Steam, PSN, Xbox and more', imageUrl: steam(1091500, 'library_600x900.jpg'), ctaLabel: 'Browse', ctaHref: '/store?type=gift-card' },
+  { id: 5, variant: 'tall' as const, title: 'Black Myth: Wukong', subtitle: 'Action RPG of the year', imageUrl: steam(2358720, 'library_600x900.jpg'), ctaLabel: 'Buy now', ctaHref: '/product/black-myth-wukong-pc-steam-key' },
+  { id: 6, variant: 'tall' as const, title: 'Red Dead Redemption 2', subtitle: 'Outlaws for life', imageUrl: steam(1174180, 'library_600x900.jpg'), ctaLabel: 'Buy now', ctaHref: '/product/red-dead-redemption-2-pc-rockstar-key' },
 ];

@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { catalogApi } from '../api/endpoints';
-import type { Offer, ProductDetail } from '../api/types';
+import { displayTitle, type Offer, type ProductDetail } from '../api/types';
 import { useCart } from '../cart/CartContext';
 import { Cover } from '../components/Cover';
 import { ErrorBox } from '../components/ErrorBox';
 import { BoltIcon, CheckCircle, ChevronRight, KeyIcon, MonitorIcon } from '../components/Icons';
+import { hasPlatformIcon, PlatformIcon } from '../components/PlatformIcon';
 import { ProductCard } from '../components/ProductCard';
 import { Rail } from '../components/Rail';
 import { formatMoney } from '../lib/money';
@@ -49,7 +50,7 @@ export function ProductPage() {
         <ChevronRight />
         <Link to={`/store?type=${p.type.slug}`}>{p.type.name}</Link>
         <ChevronRight />
-        <span aria-current="page">{p.name}</span>
+        <span aria-current="page">{displayTitle(p)}</span>
       </nav>
 
       <div className="product__layout">
@@ -57,7 +58,7 @@ export function ProductPage() {
           <div className="product__head">
             <Cover product={p} className="product__cover" />
             <div className="product__info">
-              <h1 className="product__title">{p.name}</h1>
+              <h1 className="product__title">{displayTitle(p)}</h1>
               <Features product={p} />
               {(p.developer || p.publisher || p.releaseDate) && (
                 <p className="product__meta">
@@ -133,7 +134,11 @@ function Features({ product: p }: { product: ProductDetail }) {
         </div>
       </li>
       <li>
-        <MonitorIcon className="features__icon" />
+        {hasPlatformIcon(p.platform.slug) ? (
+          <PlatformIcon slug={p.platform.slug} className="features__icon" />
+        ) : (
+          <MonitorIcon className="features__icon" />
+        )}
         <div>
           <strong>{p.platform.name}</strong>
           <p>Activate / redeem on <span className="link-accent">{p.platform.name}</span></p>
@@ -163,7 +168,7 @@ function useAddOffer(p: ProductDetail) {
   const add = (o: Offer) => {
     dispatch({
       type: 'add',
-      line: { offerId: o.id, productSlug: p.slug, name: p.name, coverUrl: p.coverUrl, sellerName: o.seller.name, priceCents: o.priceCents },
+      line: { offerId: o.id, productSlug: p.slug, name: displayTitle(p), coverUrl: p.coverUrl, sellerName: o.seller.name, priceCents: o.priceCents },
     });
     setAddedId(o.id);
     setTimeout(() => setAddedId((cur) => (cur === o.id ? null : cur)), 1500);

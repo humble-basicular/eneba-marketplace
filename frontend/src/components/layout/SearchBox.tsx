@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { catalogApi } from '../../api/endpoints';
+import { displayTitle } from '../../api/types';
 import { formatMoney } from '../../lib/money';
 import { useDebounce } from '../../lib/useDebounce';
 import { SearchIcon } from '../Icons';
@@ -136,7 +137,7 @@ export function SearchBox({ autoFocus = false, onDone }: { autoFocus?: boolean; 
                 onMouseEnter={() => setActive(i)}
               >
                 <Cover product={p} className="search__thumb" />
-                <span className="search__name">{p.name}</span>
+                <span className="search__name">{displayTitle(p)}</span>
                 <span className="search__price">
                   {p.fromPriceCents !== null ? formatMoney(p.fromPriceCents) : 'Sold out'}
                 </span>

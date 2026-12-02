@@ -31,11 +31,10 @@
 .breadcrumb a:hover { color: #fff; text-decoration: underline; }
 .breadcrumb [aria-current] { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .product__layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 30px; align-items: start; }
-.product__head { display: grid; grid-template-columns: 300px 1fr; gap: 30px; margin-bottom: 30px; align-items: start; }
-/* Covers are landscape Steam capsules, so keep their natural ratio instead of Eneba's portrait crop. */
-.product__cover { width: 300px; height: auto; aspect-ratio: 460 / 215; object-fit: cover; }
-.product__cover.cover--tile { aspect-ratio: auto; height: 300px; }
-.product__cover.cover--tile span { font-size: 24px; }
+.product__head { display: grid; grid-template-columns: 224px 1fr; gap: 30px; margin-bottom: 30px; align-items: start; }
+/* Portrait box art like Eneba (224×314). */
+.product__cover { width: 224px; aspect-ratio: 224 / 314; height: auto; object-fit: cover; }
+.product__cover .cover__name { font-size: 22px; }
 .product__title { font-size: 26px; font-weight: 700; line-height: 1.25; margin-bottom: 40px; }
 .product__meta { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.15); font-size: 13px; color: var(--text-muted); }
 .product__meta span { color: #fff; margin-right: 12px; }
@@ -141,7 +140,7 @@
 /* ---------- responsive ---------- */
 @media (max-width: 1199px) {
   .store__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .product__layout { grid-template-columns: minmax(0, 1fr) 300px; }
+  .product__layout { grid-template-columns: minmax(0, 1fr) 320px; }
 }
 
 @media (max-width: 1023px) {
@@ -176,26 +175,34 @@
 @media (max-width: 767px) {
   .store__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .store__grid .pcard__body { padding: 10px; }
-  .store__grid .pcard__media { height: 152px; }
-  .store__grid .pcard__cover { height: 130px; }
   .store__grid .pcard__price { font-size: 18px; }
   .sort__select { font-size: 14px; }
   .rail__track > *, .rail__track--static > * { flex-basis: 170px; }
-  .rail__track .pcard__media { height: 152px; }
-  .rail__track .pcard__cover { height: 130px; }
   .rail__track .pcard__body { padding: 10px; }
   .rail__track .pcard__price { font-size: 18px; }
-  .banner-tile { width: 195px !important; height: 195px; }
-  .banner-tile__text h2 { font-size: 16px; }
-  .banner-tile__text p { display: none; }
-  .banner-tile__text .btn { height: 30px; font-size: 13px; margin-top: 8px; }
+  /* Mobile hero: one swipeable row, wide banner first, tall tiles after it. */
+  .hero { --hero-h: 200px; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .hero::-webkit-scrollbar { display: none; }
+  .banner { scroll-snap-align: start; }
+  .banner--wide { flex: 0 0 86vw; }
+  .banner--tall { flex: 0 0 100px; }
+  .banner--wide .banner__text { max-width: 80%; }
+  .banner--wide .banner__sub { display: none; }
+  .banner--wide .banner__title { margin-bottom: 12px; }
+  .banner--tall .banner__title { font-size: 12px; }
+  .banner--tall .banner__cta { display: none; }
   .rail__arrow { display: none; } /* touch screens swipe instead */
+  .rail--cats { padding: 0; }
+  .rail--cats .rail__track > * { flex-basis: 88px; }
+  @supports (width: calc(100cqw / round(down, 10.5, 1))) {
+    .rail--cats .rail__track > * { flex-basis: calc(100cqw / max(1, round(down, 100cqw / 84px, 1))); }
+  }
   .band { padding: 28px 0; }
   .band .section-title { margin-bottom: 20px; }
-  .product__head { grid-template-columns: 120px 1fr; gap: 16px; }
-  .product__cover { width: 120px; }
-  .product__cover.cover--tile { height: 120px; }
-  .product__cover.cover--tile span { font-size: 13px; }
+  .product__head { grid-template-columns: 100px 1fr; gap: 16px; }
+  .product__cover { width: 100px; }
+  .product__cover .cover__name { font-size: 12px; }
+  .product__cover .cover__brand { display: none; }
   .product__title { font-size: 18px; margin-bottom: 16px; }
   .features { grid-column: 1 / -1; grid-template-columns: 1fr; gap: 16px; }
   .product__info { display: contents; }

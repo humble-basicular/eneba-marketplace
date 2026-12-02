@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { catalogApi } from '../api/endpoints';
-import type { ProductCard } from '../api/types';
+import { displayTitle, type ProductCard } from '../api/types';
 import { useCart } from '../cart/CartContext';
 
 /**
@@ -31,7 +31,7 @@ export function useAddCheapest() {
         line: {
           offerId: offer.id,
           productSlug: p.slug,
-          name: p.name,
+          name: displayTitle(p),
           coverUrl: p.coverUrl,
           sellerName: offer.seller.name,
           priceCents: offer.priceCents,

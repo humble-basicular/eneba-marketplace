@@ -1,6 +1,7 @@
 // Small inline line icons (own drawings, stroke = currentColor so CSS sets the colour).
 // Inline SVG avoids an icon font or extra HTTP requests and keeps them themeable.
 import type { SVGProps } from 'react';
+import { hasPlatformIcon, PlatformIcon } from './PlatformIcon';
 
 type P = SVGProps<SVGSVGElement>;
 const base = (p: P): P => ({
@@ -43,11 +44,12 @@ const ICONS: Record<string, (p: P) => JSX.Element> = {
 };
 
 /**
- * Picks an icon for a category tile from the API's `icon` string. Platform logos
- * are trademarks we don't copy, so unknown names (steam, psn…) get a simple
- * outlined monogram drawn from the label instead.
+ * Picks an icon for a category tile from the API's `icon` string: platform logos
+ * (simple-icons) for stores, our line icons for product types, and an outlined
+ * monogram as a last resort for names we don't know.
  */
 export function CategoryIcon({ name, label, ...p }: P & { name: string; label: string }) {
+  if (hasPlatformIcon(name)) return <PlatformIcon slug={name} {...p} />;
   const Icon = ICONS[name];
   if (Icon) return <Icon {...p} />;
   const initials = label.split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase();

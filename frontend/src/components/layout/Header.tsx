@@ -58,6 +58,11 @@ export function Header() {
           <div className="header__search">
             <SearchBox />
           </div>
+          {/* Display only: the shop has one language and currency (Eneba shows a picker here). */}
+          <span className="locale" title="Only English and EUR are available">
+            <EuFlag />
+            English EU<span className="locale__sep" aria-hidden="true">|</span>EUR
+          </span>
           <div className="header__actions">
             <button
               className="icon-btn header__search-toggle"
@@ -127,5 +132,19 @@ export function Header() {
         </div>
       </nav>
     </header>
+  );
+}
+
+/** Own tiny EU flag (blue field, ring of yellow dots), so we don't depend on emoji fonts. */
+function EuFlag() {
+  const stars = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2;
+    return <circle key={i} cx={12 + Math.cos(a) * 5} cy={8 + Math.sin(a) * 5} r={0.9} fill="#FFDD00" />;
+  });
+  return (
+    <svg className="locale__flag" viewBox="0 0 24 16" width="18" height="12" aria-hidden="true">
+      <rect width="24" height="16" rx="1" fill="#003399" />
+      {stars}
+    </svg>
   );
 }

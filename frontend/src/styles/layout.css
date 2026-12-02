@@ -13,6 +13,10 @@
 
 .header__search { flex: 0 1 550px; }
 .header__actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.locale { display: inline-flex; align-items: center; gap: 0; margin-left: 4px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: default; }
+.locale__flag { border-radius: 2px; margin-right: 8px; }
+.locale__sep { margin: 0 6px; opacity: 0.8; }
+@media (max-width: 1239px) { .locale { display: none; } }
 
 .icon-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
@@ -31,6 +35,7 @@
 .header__auth { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
 .header__auth { gap: 2px; }
 .header__auth-icon { width: 32px; }
+.header__auth-text { white-space: nowrap; }
 .header__auth-text a:hover { text-decoration: underline; }
 .header__sep { margin: 0 6px; opacity: 0.8; }
 

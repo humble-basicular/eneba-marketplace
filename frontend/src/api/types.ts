@@ -7,6 +7,8 @@ export type ProductCard = {
   id: number;
   slug: string;
   name: string;
+  /** Eneba-style listing title ("Elden Ring (PC) Steam Key GLOBAL"). Optional until every backend sends it; read it via displayTitle(). */
+  title?: string;
   type: Named;
   platform: Named;
   region: Named;
@@ -54,7 +56,8 @@ export type HomeBlockType = 'banner' | 'product_rail' | 'deals' | 'category_tile
 export type HomeBlock = { id: string; type: HomeBlockType | (string & {}); title: string; source: string };
 export type HomeLayout = { blocks: HomeBlock[] };
 
-export type Banner = { id: number; title: string; subtitle: string; imageUrl: string; ctaLabel: string; ctaHref: string };
+/** `wide` = the big landscape hero, `tall` = portrait side tiles. Older data has no variant. */
+export type Banner = { id: number; variant?: 'wide' | 'tall'; title: string; subtitle: string; imageUrl: string; ctaLabel: string; ctaHref: string };
 export type DealCard = ProductCard & { dealEndsAt: string };
 export type CategoryTile = { slug: string; name: string; icon: string; href: string; count: number };
 export type ItemsResponse<T> = { items: T[] };
@@ -84,3 +87,6 @@ export type Order = {
 export type OrderSummary = { id: number; status: OrderStatus; totalCents: number; createdAt: string; itemsCount: number };
 
 export type PaymentInput = { cardNumber: string; expiry: string; cvc: string; cardholder: string };
+
+/** Title to show for a product: the listing title when the API sends one, else the plain name. */
+export const displayTitle = (p: { name: string; title?: string }): string => p.title || p.name;

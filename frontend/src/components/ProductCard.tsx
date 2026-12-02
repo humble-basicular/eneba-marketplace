@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { ProductCard as Product } from '../api/types';
+import { displayTitle, type ProductCard as Product } from '../api/types';
 import { formatMoney } from '../lib/money';
 import { Cover } from './Cover';
 import { InfoIcon } from './Icons';
+import { PlatformIcon } from './PlatformIcon';
 import { useAddCheapest } from './useAddCheapest';
 
 /**
@@ -15,6 +16,7 @@ import { useAddCheapest } from './useAddCheapest';
 export function ProductCard({ product: p, badge }: { product: Product; badge?: ReactNode }) {
   const { add, busySlug } = useAddCheapest();
   const [added, setAdded] = useState(false);
+  const title = displayTitle(p);
   const soldOut = p.fromPriceCents === null;
   const url = `/product/${p.slug}`;
   const hasDiscount = !soldOut && p.msrpCents !== null && (p.discountPercent ?? 0) > 0;
@@ -31,11 +33,14 @@ export function ProductCard({ product: p, badge }: { product: Product; badge?: R
       <Link to={url} className="pcard__media" tabIndex={-1} aria-hidden="true">
         <Cover product={p} className="pcard__cover" />
         {badge && <div className="pcard__badge">{badge}</div>}
-        <div className="pcard__platform">{p.platform.name}</div>
+        <div className="pcard__platform">
+          <PlatformIcon slug={p.platform.slug} />
+          {p.platform.name}
+        </div>
       </Link>
       <div className="pcard__body">
         <h3 className="pcard__title">
-          <Link to={url}>{p.name}</Link>
+          <Link to={url} title={title}>{title}</Link>
         </h3>
         <p className={'pcard__region' + (p.region.slug === 'global' ? '' : ' pcard__region--other')}>{p.region.name}</p>
         <div className="pcard__prices">
@@ -61,10 +66,10 @@ export function ProductCard({ product: p, badge }: { product: Product; badge?: R
         <div className="pcard__actions">
           <button className="btn btn--primary btn--block" disabled={soldOut || busySlug === p.slug} onClick={() => void onAdd()}>
             {added ? 'Added ✓' : busySlug === p.slug ? 'Adding…' : 'Add to cart'}
-            <span className="sr-only"> {p.name}</span>
+            <span className="sr-only"> {title}</span>
           </button>
           <Link to={url} className="btn btn--outline btn--block pcard__offers">
-            View offers<span className="sr-only"> for {p.name}</span>
+            View offers<span className="sr-only"> for {title}</span>
           </Link>
         </div>
       </div>
@@ -75,7 +80,9 @@ export function ProductCard({ product: p, badge }: { product: Product; badge?: R
 export function ProductCardSkeleton() {
   return (
     <div className="pcard pcard--skeleton" aria-hidden="true">
-      <div className="skeleton pcard__cover" />
+      <div className="pcard__media">
+        <div className="skeleton pcard__cover" />
+      </div>
       <div className="pcard__body">
         <div className="skeleton sk-line" />
         <div className="skeleton sk-line sk-line--short" />

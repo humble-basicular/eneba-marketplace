@@ -24,7 +24,7 @@ const readBody = (req: IncomingMessage) =>
   });
 
 const toCard = (p: MockProduct): ProductCard => ({
-  id: p.id, slug: p.slug, name: p.name, type: p.type, platform: p.platform, region: p.region, coverUrl: p.coverUrl,
+  id: p.id, slug: p.slug, name: p.name, title: p.title, type: p.type, platform: p.platform, region: p.region, coverUrl: p.coverUrl,
   fromPriceCents: p.fromPriceCents, msrpCents: p.msrpCents, discountPercent: p.discountPercent, offersCount: p.offersCount,
 });
 

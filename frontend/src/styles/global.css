@@ -55,7 +55,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* Side padding only (padding-left/right), so pages can add their own top/bottom padding. */
 .container { width: 100%; max-width: calc(var(--container) + 40px); margin: 0 auto; padding-left: 20px; padding-right: 20px; }
-.container--wide { max-width: 1440px; padding-left: 40px; padding-right: 40px; }
+.container--wide { max-width: 1680px; padding-left: 40px; padding-right: 40px; } /* product page: ~1600 px content like Eneba */
 
 /* ---------- buttons ---------- */
 .btn {
