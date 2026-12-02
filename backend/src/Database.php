@@ -19,7 +19,12 @@ final class Database
 
     public static function connect(?string $url = null): PDO
     {
-        $url ??= getenv('DATABASE_URL') ?: self::DEFAULT_URL;
+        // Prefer Neon's direct (unpooled) URL when present. Through the PgBouncer
+        // pooler, PHP 8.3's pdo_pgsql frees statements with a SQL-level
+        // DEALLOCATE that PgBouncer cannot map; it fails silently and aborts the
+        // surrounding transaction (seen in production as SQLSTATE 25P02 on
+        // checkout). Our traffic is tiny, so direct connections are fine.
+        $url ??= getenv('DATABASE_URL_UNPOOLED') ?: getenv('DATABASE_URL') ?: self::DEFAULT_URL;
         [$dsn, $user, $password] = self::dsnFromUrl($url);
 
         return new PDO($dsn, $user, $password, [
