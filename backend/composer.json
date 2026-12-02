@@ -1,0 +1,30 @@
+{
+    "name": "eneba-clone/backend",
+    "description": "Plain-PHP REST API for an Eneba-style digital games marketplace (homework project).",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3",
+        "ext-pdo": "*",
+        "ext-pdo_pgsql": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": { "App\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Tests\\": "tests/" }
+    },
+    "scripts": {
+        "db:schema": "psql \"${DATABASE_URL:-postgresql://localhost/eneba}\" -v ON_ERROR_STOP=1 -f db/schema.sql",
+        "db:seed": "php db/seed.php",
+        "serve": "php -S localhost:8080 -t public public/index.php",
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": { "php": "8.3.0" }
+    }
+}
