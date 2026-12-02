@@ -214,3 +214,5 @@
   .order-item__cover { display: none; }
   .orders-table th:nth-child(3), .orders-table td:nth-child(3) { display: none; }
 }
+.reservation { margin-bottom: 16px; color: var(--text-soft); }
+.reservation strong { color: var(--accent); font-variant-numeric: tabular-nums; }

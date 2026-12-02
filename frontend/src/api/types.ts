@@ -77,6 +77,8 @@ export type Order = {
   createdAt: string;
   paidAt: string | null;
   paymentLast4: string | null;
+  /** End of the 15-min key reservation for pending orders (optional: older backends omit it). */
+  reservedUntil?: string | null;
   items: OrderItem[];
 };
 export type OrderSummary = { id: number; status: OrderStatus; totalCents: number; createdAt: string; itemsCount: number };

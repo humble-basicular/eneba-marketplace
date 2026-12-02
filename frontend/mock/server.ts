@@ -128,7 +128,7 @@ function listProducts(url: URL) {
 type MockUser = { id: number; email: string; displayName: string; password: string };
 const users: MockUser[] = [{ id: 1, email: 'demo@example.com', displayName: 'Demo', password: 'password123' }];
 const tokens = new Map<string, number>();
-const orders: (Order & { userId: number; reservedUntil: number })[] = [];
+const orders: (Order & { userId: number; reservedUntil: string })[] = [];
 const newToken = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
 const publicUser = (u: MockUser) => ({ id: u.id, email: u.email, displayName: u.displayName });
 const randomKey = () => Array.from({ length: 3 }, () => Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, 'X')).join('-');
@@ -149,7 +149,7 @@ function luhn(num: string) {
   return num.length >= 12 && sum % 10 === 0;
 }
 
-const publicOrder = ({ userId: _u, reservedUntil: _r, ...o }: (typeof orders)[number]) => o;
+const publicOrder = ({ userId: _u, ...o }: (typeof orders)[number]) => ({ ...o, reservedUntil: o.status === 'pending' ? o.reservedUntil : null });
 
 // Simulated latency so loading skeletons are visible during development.
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -279,8 +279,10 @@ export async function mockApiMiddleware(req: IncomingMessage, res: Res, next: ()
         if (Object.keys(fields).length) return fail(res, 409, 'out_of_stock', 'Not enough keys', fields);
         const order = {
           id: 100 + orders.length + 1, status: 'pending' as const, createdAt: new Date().toISOString(), paidAt: null, paymentLast4: null,
-          totalCents: items.reduce((s, i) => s + i.unitPriceCents * i.quantity, 0), items, userId: user.id, reservedUntil: Date.now() + 15 * 60_000,
+          totalCents: items.reduce((s, i) => s + i.unitPriceCents * i.quantity, 0), items, userId: user.id, reservedUntil: new Date(Date.now() + 15 * 60_000).toISOString(),
         };
+        // Like the real backend: a new order cancels this user's older unpaid ones.
+        for (const o of orders) if (o.userId === user.id && o.status === 'pending') o.status = 'cancelled';
         orders.push(order);
         return json(res, 201, { order: publicOrder(order) });
       }
@@ -297,7 +299,8 @@ export async function mockApiMiddleware(req: IncomingMessage, res: Res, next: ()
       if (!m![2]) return json(res, 200, { order: publicOrder(order) });
 
       if (order.status === 'paid') return json(res, 200, { order: publicOrder(order) });
-      if (Date.now() > order.reservedUntil) return fail(res, 409, 'reservation_expired', 'Reservation expired');
+      if (order.status === 'cancelled') return fail(res, 409, 'order_cancelled', 'Order was cancelled');
+      if (Date.now() > Date.parse(order.reservedUntil)) return fail(res, 409, 'reservation_expired', 'Reservation expired');
       const b = await readBody(req);
       const num = String(b.cardNumber ?? '').replace(/\s/g, '');
       const fields: Record<string, string> = {};

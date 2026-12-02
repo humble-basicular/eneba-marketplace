@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { ordersApi } from '../api/endpoints';
@@ -7,7 +7,9 @@ import type { Order, PaymentInput } from '../api/types';
 import { useCart } from '../cart/CartContext';
 import type { CartLine } from '../cart/cartReducer';
 import { formatMoney } from '../lib/money';
+import { formatRemaining } from '../components/Countdown';
 import { formatCardNumber, formatCvc, formatExpiry, validateCard } from './cardFormat';
+import { clearPendingOrder, isResumable, pendingOrderIdFor, savePendingOrder } from './pendingOrder';
 import { Field } from '../components/Field';
 
 /**
@@ -15,19 +17,51 @@ import { Field } from '../components/Field';
  * 1. "Place order" → POST /api/orders. The server re-prices the cart and reserves keys for 15 min.
  * 2. Payment form → POST /api/orders/{id}/pay. On success the cart is cleared and we open the order.
  * Each API error code from the contract gets its own human message.
+ * An unpaid order for the same cart is resumed (see pendingOrder.ts), so leaving and
+ * coming back doesn't create a second order. A 401 is handled globally (api/client.ts).
  */
 export function CheckoutPage() {
   const { lines, totalCents, dispatch } = useCart();
   const navigate = useNavigate();
   const [order, setOrder] = useState<Order | null>(null);
+  // Only true while we check a remembered order id against the server.
+  const [resuming, setResuming] = useState(() => pendingOrderIdFor(lines) !== null);
+
+  useEffect(() => {
+    const id = pendingOrderIdFor(lines);
+    if (id === null) return;
+    let cancelled = false;
+    ordersApi
+      .get(id)
+      .then((r) => {
+        if (cancelled) return;
+        // Paid, cancelled (e.g. replaced by a newer order) or expired → forget it, place a new one.
+        if (isResumable(r.order)) setOrder(r.order);
+        else clearPendingOrder();
+      })
+      .catch(() => clearPendingOrder())
+      .finally(() => !cancelled && setResuming(false));
+    return () => {
+      cancelled = true;
+    };
+    // Run once on arrival; the cart can't change while on this page.
+  }, []);
 
   const place = useMutation({
     mutationFn: () => ordersApi.create(lines.map((l) => ({ offerId: l.offerId, quantity: l.quantity }))),
-    onSuccess: (r) => setOrder(r.order),
-    onError: (e) => {
-      if (e instanceof ApiError && e.status === 401) navigate('/login?next=/checkout');
+    onSuccess: (r) => {
+      savePendingOrder(r.order.id, lines);
+      setOrder(r.order);
     },
   });
+
+  const startOver = () => {
+    clearPendingOrder();
+    setOrder(null);
+    place.reset();
+  };
+
+  if (resuming) return <p className="page-status">Loading your order…</p>;
 
   if (!order && lines.length === 0) {
     return (
@@ -75,10 +109,11 @@ export function CheckoutPage() {
             <PaymentForm
               order={order}
               onPaid={(paid) => {
+                clearPendingOrder();
                 dispatch({ type: 'clear' });
                 navigate(`/orders/${paid.id}`, { replace: true });
               }}
-              onExpired={() => setOrder(null)}
+              onExpired={startOver}
             />
           )}
         </section>
@@ -154,24 +189,32 @@ function PaymentForm({ order, onPaid, onExpired }: { order: Order; onPaid: (o: O
   };
 
   const err = pay.error instanceof ApiError ? pay.error : null;
-  const expired = err?.code === 'reservation_expired';
+  const timeLeft = useTimeLeft(order.reservedUntil);
+  // Expired either by the server's answer or by our own clock. Any other 409 means the
+  // order can't be paid any more (e.g. replaced by a newer order), so treat it the same.
+  const expired = err?.status === 409 || timeLeft === 0;
 
   return (
     <form onSubmit={submit} noValidate>
       <h2>Payment</h2>
+      {timeLeft !== null && timeLeft > 0 && (
+        <p className="reservation" aria-live="off">
+          Keys reserved for <strong>{formatRemaining(timeLeft)}</strong>
+        </p>
+      )}
       <p className="form-note">
         Test card <strong>4242 4242 4242 4242</strong> succeeds, <strong>4000 0000 0000 0002</strong> is declined. Any future
         expiry and any CVC.
       </p>
-      {err && (
+      {(err || expired) && (
         <div className="form-error" role="alert">
-          {err.code === 'card_declined'
+          {err?.code === 'card_declined'
             ? 'Your card was declined. Your order is still reserved, try another card.'
             : expired
               ? 'Your reservation expired (15 minutes passed). Place the order again to re-reserve keys.'
-              : err.status === 422
+              : err?.status === 422
                 ? 'Please check the card details below.'
-                : err.message}
+                : err?.message}
           {expired && (
             <button type="button" className="link-accent" onClick={onExpired}> Place the order again</button>
           )}
@@ -202,4 +245,16 @@ function PaymentForm({ order, onPaid, onExpired }: { order: Order; onPaid: (o: O
       </button>
     </form>
   );
+}
+
+/** Milliseconds until `until` (ticks every second); null when the backend gave no deadline. */
+function useTimeLeft(until: string | null | undefined): number | null {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!until) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [until]);
+  if (!until) return null;
+  return Math.max(0, new Date(until).getTime() - now);
 }
