@@ -18,6 +18,9 @@ use PDOException;
 final class AuthService
 {
     private const TOKEN_DAYS = 30;
+    /** More failed logins than this for one email within the window -> 429. */
+    public const MAX_FAILED_LOGINS = 10;
+    public const FAILED_LOGIN_WINDOW_MINUTES = 15;
 
     public function __construct(private PDO $db)
     {
@@ -72,14 +75,30 @@ final class AuthService
         $email = strtolower(trim((string) ($input['email'] ?? '')));
         $password = (string) ($input['password'] ?? '');
 
+        // Throttle per email: slows down password guessing against one account.
+        // Counted before checking the password, so a locked-out guesser learns nothing.
+        $stmt = $this->db->prepare(
+            'SELECT count(*) FROM login_attempts
+             WHERE email = :e AND created_at > now() - make_interval(mins => :m)'
+        );
+        $stmt->execute([':e' => $email, ':m' => self::FAILED_LOGIN_WINDOW_MINUTES]);
+        if ((int) $stmt->fetchColumn() >= self::MAX_FAILED_LOGINS) {
+            throw new HttpException(429, 'too_many_attempts', 'Too many failed sign-in attempts. Try again in a few minutes.');
+        }
+
         $stmt = $this->db->prepare('SELECT id, email, display_name, password_hash FROM users WHERE email = :e');
         $stmt->execute([':e' => $email]);
         $user = $stmt->fetch();
 
         // Same error for "no such user" and "wrong password": do not reveal which emails exist.
         if (!$user || !password_verify($password, $user['password_hash'])) {
+            $this->db->prepare('INSERT INTO login_attempts (email) VALUES (:e)')->execute([':e' => $email]);
+            // Housekeeping: old rows are useless once outside the window.
+            $this->db->exec("DELETE FROM login_attempts WHERE created_at < now() - interval '1 day'");
             throw new HttpException(401, 'invalid_credentials', 'Email or password is incorrect.');
         }
+        // A successful login resets the counter.
+        $this->db->prepare('DELETE FROM login_attempts WHERE email = :e')->execute([':e' => $email]);
         return ['token' => $this->issueToken((int) $user['id']), 'user' => self::userFrom($user)];
     }
 

@@ -9,7 +9,7 @@ DROP VIEW IF EXISTS product_stats;
 DROP VIEW IF EXISTS offer_stock;
 DROP TABLE IF EXISTS keys, order_items, orders, deals, banners, home_blocks,
     offers, sellers, product_genres, products, genres, regions, platforms,
-    product_types, auth_tokens, users CASCADE;
+    product_types, auth_tokens, login_attempts, users CASCADE;
 
 -- unaccent() is only STABLE, so it cannot be used in an index. This wrapper
 -- pins the dictionary and is declared IMMUTABLE (the standard workaround),
@@ -38,6 +38,15 @@ CREATE TABLE auth_tokens (
     revoked_at  timestamptz,
     created_at  timestamptz NOT NULL DEFAULT now()
 );
+
+-- Failed logins, for throttling password guessing (see AuthService::login).
+-- Same statement as db/migrations/001_login_attempts.sql.
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id         bigserial PRIMARY KEY,
+    email      text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS login_attempts_email_idx ON login_attempts(email, created_at);
 
 -- ---------------------------------------------------------------- catalog
 

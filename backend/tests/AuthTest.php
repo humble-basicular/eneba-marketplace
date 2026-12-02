@@ -75,4 +75,23 @@ final class AuthTest extends ApiTestCase
         $res = (new \App\App(fn () => self::$db))->handle(new \App\Http\Request('POST', '/api/auth/login', [], [], '{oops'));
         $this->assertError(400, 'invalid_json', $res);
     }
+
+    public function testLoginIsThrottledPerEmail(): void
+    {
+        $this->post('/api/auth/register', ['email' => 'eve@example.com', 'password' => 'secret123', 'displayName' => 'Eve']);
+        for ($i = 0; $i < 10; $i++) {
+            $this->assertError(401, 'invalid_credentials', $this->post('/api/auth/login', ['email' => 'eve@example.com', 'password' => 'guess' . $i]));
+        }
+        // Even the right password is refused while locked out.
+        $this->assertError(429, 'too_many_attempts', $this->post('/api/auth/login', ['email' => 'EVE@example.com', 'password' => 'secret123']));
+
+        // Other accounts are not affected.
+        $this->post('/api/auth/register', ['email' => 'zed@example.com', 'password' => 'secret123', 'displayName' => 'Zed']);
+        $this->assertStatus(200, $this->post('/api/auth/login', ['email' => 'zed@example.com', 'password' => 'secret123']));
+
+        // After the window passes, logging in works again and resets the counter.
+        self::$db->exec("UPDATE login_attempts SET created_at = now() - interval '16 minutes' WHERE email = 'eve@example.com'");
+        $this->assertStatus(200, $this->post('/api/auth/login', ['email' => 'eve@example.com', 'password' => 'secret123']));
+        $this->assertSame(0, (int) $this->scalar("SELECT count(*) FROM login_attempts WHERE email = 'eve@example.com'"));
+    }
 }
