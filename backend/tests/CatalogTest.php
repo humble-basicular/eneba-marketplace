@@ -127,6 +127,13 @@ final class CatalogTest extends ApiTestCase
         $last = $this->get('/api/products', ['perPage' => 60, 'page' => 99])->data();
         $this->assertSame([], $last['items']);
         $this->assertSame(60, $this->get('/api/products', ['perPage' => 500])->data()['perPage']);
+
+        // Absurd page numbers are clamped instead of overflowing into a 500.
+        $huge = $this->get('/api/products', ['page' => '99999999999999999999']);
+        $this->assertStatus(200, $huge);
+        $this->assertSame(10000, $huge->data()['page']);
+        $this->assertSame([], $huge->data()['items']);
+        $this->assertSame(1, $this->get('/api/products', ['page' => '-3'])->data()['page']);
     }
 
     public function testProductDetail(): void

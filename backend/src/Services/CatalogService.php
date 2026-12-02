@@ -17,6 +17,7 @@ final class CatalogService
 {
     public const SORTS = ['popularity', 'price_asc', 'price_desc', 'newest', 'discount', 'relevance'];
     private const FACETS = ['platform', 'region', 'type', 'genre'];
+    public const MAX_PAGE = 10000;
 
     /** Columns needed to build a ProductCard. Used with cardFrom(). */
     public const CARD_COLUMNS = <<<SQL
@@ -52,7 +53,9 @@ final class CatalogService
     public function listProducts(array $q): array
     {
         $filters = $this->parseFilters($q);
-        $page = max(1, (int) ($q['page'] ?? 1));
+        // Clamped: (int) of a huge number saturates at PHP_INT_MAX, which would
+        // overflow the OFFSET maths below (and nobody pages that far anyway).
+        $page = min(self::MAX_PAGE, max(1, (int) ($q['page'] ?? 1)));
         $perPage = min(60, max(1, (int) ($q['perPage'] ?? 24)));
         $sort = $q['sort'] ?? null;
         if (!in_array($sort, self::SORTS, true)) {
