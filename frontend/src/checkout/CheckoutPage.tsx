@@ -95,7 +95,7 @@ function CartLines({ lines, errorFields }: { lines: CartLine[]; errorFields: Rec
         const err = Object.entries(errorFields).find(([k]) => k === String(l.offerId) || k.endsWith(`.${l.offerId}`))?.[1];
         return (
           <li key={l.offerId}>
-            <span>{l.name} <span className="muted">× {l.quantity}</span></span>
+            <span>{l.name} <span className="muted">· {l.sellerName} × {l.quantity}</span></span>
             <span>{formatMoney(l.priceCents * l.quantity)}</span>
             {err && <span className="field-error summary-lines__err">{err}</span>}
           </li>
@@ -110,7 +110,7 @@ function OrderLines({ order }: { order: Order }) {
     <ul className="summary-lines">
       {order.items.map((it) => (
         <li key={it.id}>
-          <span>{it.product.name} <span className="muted">× {it.quantity}</span></span>
+          <span>{it.product.name} <span className="muted">· {it.seller.name} × {it.quantity}</span></span>
           <span>{formatMoney(it.unitPriceCents * it.quantity)}</span>
         </li>
       ))}
